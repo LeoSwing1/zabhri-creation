@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zabhri-creations",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-25",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+  // Secrets are NOT set here. Use:
+  //   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+  //   npx wrangler secret put RAZORPAY_KEY_SECRET
+  //   npx wrangler secret put BREVO_API_KEY
+  // Public NEXT_PUBLIC_* values go in the Cloudflare dashboard as plain
+  // environment variables, or in .env.local for local builds.
+}

@@ -1,0 +1,131 @@
+import { NextResponse } from 'next/server';
+import { priceCart, validateCustomer } from '@/lib/pricing';
+import { supabaseAdmin } from '@/lib/supabase-server';
+import { dbConfigured } from '@/lib/queries';
+import { createRazorpayOrder, razorpayReady } from '@/lib/razorpay';
+import { sendOrderConfirmation, sendOrderAlert } from '@/lib/email';
+
+export async function POST(req: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'We could not read that request.' }, { status: 400 });
+  }
+
+  const who = validateCustomer(body);
+  if (!who.ok) return NextResponse.json({ error: who.error }, { status: 400 });
+
+  const priced = await priceCart((body.lines ?? []) as never);
+  if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
+
+  const method = body.payment_method === 'cod' ? 'cod' : 'razorpay';
+  if (method === 'cod') {
+    if (!priced.settings.cod_enabled) {
+      return NextResponse.json({ error: 'Cash on delivery is switched off right now.' }, { status: 400 });
+    }
+    if (priced.total > priced.settings.cod_max) {
+      return NextResponse.json(
+        { error: `Cash on delivery is available up to ₹${priced.settings.cod_max}. Please pay online instead.` },
+        { status: 400 }
+      );
+    }
+  }
+  if (method === 'razorpay' && !razorpayReady()) {
+    return NextResponse.json(
+      { error: 'Online payment is not set up yet. Please choose cash on delivery or WhatsApp.' },
+      { status: 503 }
+    );
+  }
+
+  const mailPayload = {
+    customerName: who.customer.customer_name,
+    email: who.customer.email,
+    phone: who.customer.phone,
+    address: who.customer.address,
+    city: who.customer.city,
+    state: who.customer.state,
+    pincode: who.customer.pincode,
+    items: priced.items,
+    subtotal: priced.subtotal,
+    shipping: priced.shipping,
+    total: priced.total,
+    paymentMethod: method,
+  };
+
+  // ---- without a database, hand the order back for the WhatsApp route ----
+  if (!dbConfigured()) {
+    return NextResponse.json({
+      ok: true,
+      demo: true,
+      order_no: 'ZB-DEMO-' + Date.now().toString().slice(-4),
+      total: priced.total,
+      message: 'Demo mode — connect Supabase and the order will be saved.',
+    });
+  }
+
+  const sb = supabaseAdmin();
+
+  const { data: noRow, error: noErr } = await sb.rpc('next_order_no');
+  if (noErr || !noRow) {
+    return NextResponse.json({ error: 'We could not start that order. Please try again.' }, { status: 500 });
+  }
+  const orderNo = noRow as unknown as string;
+
+  let rzpOrderId: string | null = null;
+  if (method === 'razorpay') {
+    const created = await createRazorpayOrder({
+      amount: priced.total,
+      receipt: orderNo,
+      notes: { order_no: orderNo, customer: who.customer.customer_name },
+    });
+    if (!created) {
+      return NextResponse.json({ error: 'Payment could not be started. Please try again.' }, { status: 502 });
+    }
+    rzpOrderId = created.id;
+  }
+
+  const { data: order, error: orderErr } = await sb
+    .from('orders')
+    .insert({
+      order_no: orderNo,
+      ...who.customer,
+      subtotal: priced.subtotal,
+      shipping: priced.shipping,
+      total: priced.total,
+      payment_method: method,
+      payment_status: 'unpaid',
+      razorpay_order_id: rzpOrderId,
+      status: 'pending',
+    })
+    .select('id, order_no, total')
+    .single();
+
+  if (orderErr || !order) {
+    return NextResponse.json({ error: 'The order could not be saved. Please try again.' }, { status: 500 });
+  }
+
+  const { error: itemErr } = await sb
+    .from('order_items')
+    .insert(priced.items.map((i) => ({ ...i, order_id: order.id })));
+  if (itemErr) {
+    await sb.from('orders').delete().eq('id', order.id);
+    return NextResponse.json({ error: 'The order could not be saved. Please try again.' }, { status: 500 });
+  }
+
+  // COD is confirmed here; card and UPI are confirmed after the payment verifies.
+  if (method === 'cod') {
+    const mail = { ...mailPayload, orderNo: order.order_no };
+    await Promise.allSettled([sendOrderConfirmation(mail), sendOrderAlert(mail)]);
+  }
+
+  return NextResponse.json({
+    ok: true,
+    order_id: order.id,
+    order_no: order.order_no,
+    total: order.total,
+    payment_method: method,
+    razorpay_order_id: rzpOrderId,
+    razorpay_key: method === 'razorpay' ? process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID : null,
+  });
+}

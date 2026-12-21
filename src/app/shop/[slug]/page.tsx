@@ -1,0 +1,156 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import Ornament from '@/components/icons/Ornament';
+import ProductBuy from '@/components/ProductBuy';
+import ProductCard from '@/components/ProductCard';
+import ProductGallery from '@/components/ProductGallery';
+import EnquiryForm from '@/components/EnquiryForm';
+import { getProduct, getProducts, getSettings } from '@/lib/queries';
+import { rupee, hasPrice } from '@/lib/format';
+
+type Params = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getProduct(slug);
+  if (!p) return { title: 'Not found' };
+  return {
+    title: hasPrice(p) ? `${p.name_en} — ${rupee(p.price!)}` : p.name_en,
+    description: p.blurb,
+    alternates: { canonical: `/shop/${p.slug}` },
+    openGraph: {
+      title: p.name_en,
+      description: p.blurb,
+      ...(p.images?.[0] ? { images: [p.images[0]] } : {}),
+    },
+  };
+}
+
+export default async function ProductPage({ params }: Params) {
+  const { slug } = await params;
+  const [product, all, settings] = await Promise.all([getProduct(slug), getProducts(), getSettings()]);
+  if (!product) notFound();
+
+  const sellable = hasPrice(product);
+  const related = all.filter((p) => p.id !== product.id && p.category_id === product.category_id).slice(0, 4);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name_en,
+    alternateName: product.name_hi,
+    description: product.description || product.blurb,
+    material: product.metal ?? undefined,
+    image: product.images?.length ? product.images : undefined,
+    brand: { '@type': 'Brand', name: 'Zabhri Creations' },
+    ...(sellable
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'INR',
+            price: product.price,
+            availability: 'https://schema.org/InStock',
+            seller: { '@type': 'Organization', name: 'Zabhri Creations' },
+          },
+        }
+      : {}),
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <section className="pb-[70px] pt-10">
+        <div className="shell">
+          <nav aria-label="Breadcrumb" className="mb-7 text-sm text-ink-soft">
+            <Link href="/" className="hover:text-ink">Home</Link>
+            <span className="px-2">·</span>
+            <Link href="/shop" className="hover:text-ink">Shop</Link>
+            {product.categories && (
+              <>
+                <span className="px-2">·</span>
+                <Link href={`/shop?c=${product.categories.slug}`} className="hover:text-ink">
+                  {product.categories.name_en}
+                </Link>
+              </>
+            )}
+          </nav>
+
+          <div className="grid grid-cols-[1fr_1fr] items-start gap-[54px] max-[860px]:grid-cols-1 max-[860px]:gap-9">
+            {product.images?.length ? (
+              <ProductGallery images={product.images} alt={product.name_en} tag={product.tag} featured={product.is_featured} />
+            ) : (
+              <div className="stage rounded-sm p-10">
+                <Ornament name={product.icon} className="relative h-[260px] w-[260px]" />
+              </div>
+            )}
+
+            <div>
+              <h1 className="font-serif text-[clamp(28px,3.4vw,40px)] leading-tight">{product.name_en}</h1>
+              <p className="mt-2 font-deva text-[18px] text-mor">{product.name_hi}</p>
+              {product.metal && (
+                <p className="mt-3 inline-block border border-ink/20 px-3 py-1.5 text-[13px] tracking-[0.04em] text-ink-soft">
+                  {product.metal}
+                </p>
+              )}
+
+              <p className="mt-6 max-w-[58ch] text-ink-soft">{product.description || product.blurb}</p>
+
+              <ProductBuy product={product} settings={settings} />
+
+              <dl className="mt-9 grid gap-3 border-t border-marble-lo pt-6 text-[15px]">
+                <div className="flex gap-3">
+                  <dt className="w-[140px] shrink-0 text-ink-soft">Made</dt>
+                  <dd className="m-0">Hand-strung in our own workshop</dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="w-[140px] shrink-0 text-ink-soft">Fit</dt>
+                  <dd className="m-0">Stretch cord — slips on, no clasp</dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="w-[140px] shrink-0 text-ink-soft">Bulk</dt>
+                  <dd className="m-0">
+                    <Link href="/bulk" className="underline underline-offset-4 hover:text-kesari">
+                      Rates for 50 pieces and up
+                    </Link>
+                  </dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="w-[140px] shrink-0 text-ink-soft">Care</dt>
+                  <dd className="m-0">Keep away from perfume and water; wipe with a dry cloth</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {!sellable && (
+        <section className="bg-paper py-[60px]">
+          <div className="shell max-w-[720px]" id="enquire">
+            <EnquiryForm
+              productSlug={product.slug}
+              productName={product.name_en}
+              whatsapp={settings.whatsapp_number}
+            />
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="bg-marble py-[60px]">
+          <div className="shell">
+            <h2 className="mb-7 text-[clamp(24px,2.6vw,32px)]">You may also like</h2>
+            <div className="grid grid-cols-4 gap-x-[22px] gap-y-[26px] max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-3.5">
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

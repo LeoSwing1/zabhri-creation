@@ -1,0 +1,91 @@
+import { dbConfigured, getProducts, getSettings } from './queries';
+import { shippingFor } from './format';
+import type { OrderItem } from './types';
+
+export type IncomingLine = { productId: string; variantId: string | null; qty: number };
+
+/**
+ * Re-prices a cart on the server from the catalogue.
+ * Prices sent by the browser are never trusted.
+ */
+export async function priceCart(lines: IncomingLine[]) {
+  if (!Array.isArray(lines) || lines.length === 0) {
+    return { ok: false as const, error: 'Your basket is empty.' };
+  }
+  if (lines.length > 50) {
+    return { ok: false as const, error: 'An order can hold at most 50 lines.' };
+  }
+
+  const [products, settings] = await Promise.all([getProducts(), getSettings()]);
+  const items: OrderItem[] = [];
+
+  for (const line of lines) {
+    const qty = Math.floor(Number(line.qty));
+    if (!Number.isFinite(qty) || qty < 1 || qty > 99) {
+      return { ok: false as const, error: 'That quantity is not valid.' };
+    }
+
+    const product = products.find((p) => p.id === line.productId);
+    if (!product) {
+      return { ok: false as const, error: 'An item is no longer available. Please check your basket.' };
+    }
+
+    const variants = product.product_variants ?? [];
+    const variant = line.variantId ? variants.find((v) => v.id === line.variantId) : undefined;
+    if (variants.length > 0 && !variant) {
+      return { ok: false as const, error: `Please choose a size for ${product.name_en}.` };
+    }
+    if (variant?.track_stock && variant.stock < qty) {
+      return { ok: false as const, error: `${product.name_en} (${variant.label}) is not in stock in that quantity.` };
+    }
+
+    if (typeof product.price !== 'number' || product.price <= 0) {
+      return {
+        ok: false as const,
+        error: `${product.name_en} is price-on-request — please send an enquiry instead.`,
+      };
+    }
+
+    const unitPrice = product.price + (variant?.price_delta ?? 0);
+    items.push({
+      product_id: dbConfigured() ? product.id : null,
+      product_name: product.name_en,
+      variant_label: variant?.label ?? '',
+      unit_price: unitPrice,
+      qty,
+      line_total: unitPrice * qty,
+    });
+  }
+
+  const subtotal = items.reduce((n, i) => n + i.line_total, 0);
+  const shipping = shippingFor(subtotal, settings.free_ship_above, settings.ship_flat);
+
+  return { ok: true as const, items, subtotal, shipping, total: subtotal + shipping, settings };
+}
+
+/** Light validation of the delivery details. */
+export function validateCustomer(b: Record<string, unknown>) {
+  const str = (k: string) => (typeof b[k] === 'string' ? (b[k] as string).trim() : '');
+  const customer = {
+    customer_name: str('name'),
+    phone: str('phone').replace(/[^\d]/g, '').slice(-10),
+    email: str('email') || null,
+    address: str('address'),
+    city: str('city'),
+    state: str('state'),
+    pincode: str('pincode').replace(/[^\d]/g, ''),
+    notes: str('notes') || null,
+  };
+
+  if (customer.customer_name.length < 2) return { ok: false as const, error: 'Please tell us your name.' };
+  if (customer.phone.length !== 10) return { ok: false as const, error: 'Please enter a 10-digit mobile number.' };
+  if (customer.address.length < 8) return { ok: false as const, error: 'Please write the full address.' };
+  if (!customer.city) return { ok: false as const, error: 'Please enter your city.' };
+  if (!customer.state) return { ok: false as const, error: 'Please choose your state.' };
+  if (customer.pincode.length !== 6) return { ok: false as const, error: 'Please enter a 6-digit pincode.' };
+  if (customer.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) {
+    return { ok: false as const, error: 'That email address does not look right.' };
+  }
+
+  return { ok: true as const, customer };
+}

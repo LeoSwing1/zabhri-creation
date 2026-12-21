@@ -1,0 +1,298 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --shell: min(1200px, 92vw);
+    --font-marcellus: 'Marcellus';
+    --font-tiro: 'Tiro Devanagari Hindi';
+    --font-karla: 'Karla';
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-marble text-ink font-sans antialiased;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal;
+    letter-spacing: 0.005em;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid theme('colors.kesari');
+    outline-offset: 3px;
+  }
+
+  /* sticky-header-safe anchors */
+  section[id],
+  div[id] {
+    scroll-margin-top: 92px;
+  }
+
+  @media (max-width: 620px) {
+    body {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    width: var(--shell);
+    margin-inline: auto;
+  }
+
+  /* ---- buttons ---- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm font-sans font-semibold;
+    padding: 15px 28px;
+    font-size: 15.5px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+  }
+  .btn-fill {
+    @apply bg-kesari text-white;
+  }
+  .btn-fill:hover {
+    background: #c9500f;
+  }
+  .btn-line {
+    @apply text-gold-lite;
+    border: 1.5px solid theme('colors.gold.DEFAULT');
+  }
+  .btn-line:hover {
+    @apply bg-gold text-night;
+  }
+  .btn-dark {
+    @apply bg-night text-white;
+  }
+  .btn-dark:hover {
+    @apply bg-kesari;
+  }
+  .btn-wa {
+    background: #1e8f4e;
+    @apply text-white;
+  }
+  .btn-wa:hover {
+    background: #17793f;
+  }
+  .btn[disabled] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* ---- mandir niche tile ---- */
+  .niche {
+    @apply block border text-center text-white;
+    background: theme('colors.night.DEFAULT');
+    border-color: rgba(199, 162, 75, 0.28);
+    border-radius: 120px 120px 4px 4px;
+    padding: 26px 14px 18px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .niche:hover {
+    @apply -translate-y-[3px];
+    border-color: theme('colors.gold.DEFAULT');
+  }
+
+  /* ---- product stage (dark plinth behind the ornament) ---- */
+  .stage {
+    @apply relative grid place-items-center overflow-hidden;
+    background: theme('colors.night.DEFAULT');
+    aspect-ratio: 1 / 1;
+  }
+  .stage::before {
+    content: '';
+    @apply absolute inset-0;
+    background: radial-gradient(ellipse at 50% 38%, rgba(199, 162, 75, 0.22), transparent 68%);
+  }
+
+  /* ---- option / filter chips ---- */
+  .chip {
+    @apply rounded-sm border;
+    border-color: rgba(26, 25, 21, 0.22);
+    padding: 9px 17px;
+    font-size: 14.5px;
+    letter-spacing: 0.03em;
+    transition: 0.18s;
+  }
+  .chip:hover {
+    border-color: theme('colors.ink.DEFAULT');
+  }
+  .chip[aria-pressed='true'],
+  .chip[data-on='true'] {
+    @apply border-night bg-night text-white;
+  }
+
+  .field {
+    @apply w-full border bg-white px-4 py-3 text-[15px];
+    border-color: theme('colors.marble.lo');
+    border-radius: 2px;
+  }
+  .field:focus {
+    outline: 2px solid theme('colors.kesari');
+    outline-offset: -1px;
+  }
+  .label {
+    @apply mb-1.5 block text-[13.5px] text-ink-soft;
+  }
+
+  .rule-top {
+    border-top: 2px solid theme('colors.night.DEFAULT');
+  }
+}
+
+/* one orchestrated reveal: the hero darbar draws itself in gold */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ink 2.4s ease forwards 0.25s;
+}
+@keyframes ink {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* =============================================================
+   Opening splash — gold burst, the nazar eye opens, then it clears
+   ============================================================= */
+.zc-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  animation: zc-clear 0.55s ease 1.75s forwards;
+}
+html[data-splash='seen'] .zc-splash {
+  display: none;
+}
+
+.zc-splash__sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, #1E2850 0%, #141B38 42%, #0C1127 100%);
+}
+
+.zc-splash__art {
+  position: relative;
+  width: min(88vw, 520px);
+  height: auto;
+}
+
+.zc-bloom {
+  transform-origin: 200px 190px;
+  animation: zc-bloom 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes zc-bloom {
+  0%   { transform: scale(0.15); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: scale(1.12); opacity: 0.9; }
+}
+
+.zc-rays {
+  transform-origin: 200px 190px;
+  animation: zc-rays 1.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes zc-rays {
+  0%   { transform: scale(0.45) rotate(-16deg); opacity: 0; }
+  40%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+}
+
+/* the bracelet closes into a circle */
+.zc-ring {
+  transform-origin: 200px 190px;
+  animation: zc-close 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+}
+@keyframes zc-close {
+  0%   { transform: scale(1.5) rotate(-22deg); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* the eye opens, layer by layer */
+.zc-eye {
+  transform-origin: 200px 190px;
+  animation: zc-open 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.6s backwards;
+}
+.zc-eye-white { transform-origin: 200px 190px; animation: zc-pop 0.5s ease 0.85s backwards; }
+.zc-eye-iris  { transform-origin: 200px 190px; animation: zc-pop 0.5s ease 1s backwards; }
+.zc-eye-pupil { transform-origin: 200px 190px; animation: zc-pop 0.5s ease 1.12s backwards; }
+@keyframes zc-open {
+  0%   { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes zc-pop {
+  0%   { transform: scale(0.2); }
+  100% { transform: scale(1); }
+}
+
+.zc-name,
+.zc-line {
+  fill: #E8CE87;
+  opacity: 0;
+}
+.zc-name {
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 32px;
+  letter-spacing: 0.06em;
+  animation: zc-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+}
+.zc-line {
+  font-family: var(--font-karla), system-ui, sans-serif;
+  font-size: 11.5px;
+  letter-spacing: 0.24em;
+  fill: #C7A24B;
+  animation: zc-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards;
+}
+@keyframes zc-rise {
+  0%   { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes zc-clear {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); visibility: hidden; }
+}
+
+/* A splash is a flourish, not a gate: anyone who asked for less motion
+   gets a plain, quick fade instead. */
+@media (prefers-reduced-motion: reduce) {
+  .zc-splash {
+    animation: zc-clear 0.3s ease 0.9s forwards;
+  }
+  .zc-bloom,
+  .zc-rays,
+  .zc-ring,
+  .zc-eye,
+  .zc-eye-white,
+  .zc-eye-iris,
+  .zc-eye-pupil,
+  .zc-name,
+  .zc-line {
+    animation: zc-fade 0.3s ease forwards;
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes zc-fade {
+  to { opacity: 1; }
+}
