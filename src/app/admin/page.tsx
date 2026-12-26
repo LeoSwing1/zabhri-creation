@@ -19,10 +19,10 @@ export default async function AdminOrdersPage() {
   if (!dbConfigured()) {
     return (
       <section className="shell max-w-[620px] py-24">
-        <h1 className="text-[28px]">Database connect nahi hai</h1>
+        <h1 className="text-[28px]">Database not connected</h1>
         <p className="mt-4 text-ink-soft">
-          Supabase keys <code className="bg-marble px-1.5 py-0.5">.env.local</code> mein daalein aur{' '}
-          <code className="bg-marble px-1.5 py-0.5">supabase/schema.sql</code> chala dein. README mein poore steps hain.
+          Put the Supabase keys in <code className="bg-marble px-1.5 py-0.5">.env.local</code> and run{' '}
+          <code className="bg-marble px-1.5 py-0.5">supabase/schema.sql</code>. The README has the full steps.
         </p>
       </section>
     );
@@ -31,7 +31,7 @@ export default async function AdminOrdersPage() {
   const sb = await supabaseServer();
   const { data, error } = await sb
     .from('orders')
-    .select('id, order_no, customer_name, phone, city, state, total, payment_method, payment_status, status, created_at')
+    .select('id, order_no, customer_name, phone, city, state, total, payment_method, payment_status, status, courier, awb, created_at')
     .order('created_at', { ascending: false })
     .limit(100);
 
@@ -44,30 +44,30 @@ export default async function AdminOrdersPage() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="text-[clamp(24px,2.6vw,32px)]">Orders</h1>
-          <p className="mt-1 text-[15px] text-ink-soft">Sabse naya sabse upar. Pichhle 100 orders.</p>
+          <p className="mt-1 text-[15px] text-ink-soft">Newest first · last 100 orders</p>
         </div>
         <div className="flex gap-8">
           <div>
             <span className="block font-serif text-[26px]">{open}</span>
-            <span className="text-[13px] text-ink-soft">dekhne baaki</span>
+            <span className="text-[13px] text-ink-soft">to action</span>
           </div>
           <div>
             <span className="block font-serif text-[26px]">{rupee(revenue)}</span>
-            <span className="text-[13px] text-ink-soft">paid, in 100 mein</span>
+            <span className="text-[13px] text-ink-soft">paid, in these 100</span>
           </div>
         </div>
       </div>
 
       {error && (
         <p className="border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[14px]">
-          Orders load nahi hue. Agar aap admin nahi hain to Supabase ke <code>admins</code> table mein
-          apni user id daalein.
+          Orders did not load. If you are not an admin yet, add your user id to the
+          <code>admins</code> table in Supabase.
         </p>
       )}
 
       {orders.length === 0 && !error ? (
         <p className="border border-marble-lo bg-white px-6 py-16 text-center text-ink-soft">
-          Abhi koi order nahi aaya.
+          No orders yet.
         </p>
       ) : (
         <div className="overflow-x-auto border border-marble-lo bg-white">
@@ -75,10 +75,11 @@ export default async function AdminOrdersPage() {
             <thead>
               <tr className="border-b border-marble-lo text-left text-[13px] text-ink-soft">
                 <th className="px-4 py-3 font-medium">Order</th>
-                <th className="px-4 py-3 font-medium">Kaun</th>
-                <th className="px-4 py-3 font-medium">Kahan</th>
+                <th className="px-4 py-3 font-medium">Customer</th>
+                <th className="px-4 py-3 font-medium">Ships to</th>
                 <th className="px-4 py-3 font-medium">Payment</th>
                 <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Dispatch</th>
                 <th className="px-4 py-3 text-right font-medium">Total</th>
               </tr>
             </thead>
@@ -106,6 +107,16 @@ export default async function AdminOrdersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-sm px-2 py-1 text-[12px] ${STATUS_TONE[o.status]}`}>{o.status}</span>
+                  </td>
+                  <td className="px-4 py-3 text-[13px]">
+                    {o.awb ? (
+                      <>
+                        {o.courier}
+                        <span className="block text-ink-soft">{o.awb}</span>
+                      </>
+                    ) : (
+                      <span className="text-ink-soft/60">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right font-serif text-[16px]">{rupee(o.total)}</td>
                 </tr>

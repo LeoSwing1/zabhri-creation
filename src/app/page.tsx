@@ -24,76 +24,82 @@ export default async function HomePage() {
   return (
     <>
       {/* ---------------- hero ---------------- */}
-      <section className="relative overflow-hidden bg-night pb-[86px] pt-[72px] text-[#EDEFF6] max-[860px]:py-[52px] max-[860px]:pb-16">
-        <div
+      <section className="relative overflow-hidden bg-paper pb-[110px] pt-[86px] max-[860px]:pb-16 max-[860px]:pt-12">
+        <Image
+          src="/brand/mark.png"
+          alt=""
+          width={512}
+          height={512}
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[40%] -right-[10%] left-[55%] h-[70%]"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(199,162,75,.18), transparent 62%)' }}
+          className="pointer-events-none absolute -left-[7%] top-[6%] w-[46%] max-w-[560px] opacity-[0.045] max-[860px]:hidden"
         />
-        <div className="shell relative z-10 grid grid-cols-[1.05fr_.95fr] items-center gap-[58px] max-[860px]:grid-cols-1 max-[860px]:gap-[38px]">
+
+        <div className="shell relative z-10 grid grid-cols-[1fr_1.05fr] items-center gap-[70px] max-[860px]:grid-cols-1 max-[860px]:gap-10">
           <div>
-            <p className="mb-[22px] text-[12px] uppercase tracking-[0.2em] text-gold">
-              Evil eye bracelet manufacturer
-            </p>
-            <h1 className="font-serif text-[clamp(38px,5.1vw,62px)] leading-[1.07] text-white">
-              The bracelet you
+            <p className="eyebrow text-rani">Evil eye bracelets · since the first bead</p>
+            <div className="mt-5 h-px w-14 bg-night/25" />
+
+            <h1 className="mt-7 font-serif text-[clamp(40px,5.4vw,68px)] leading-[1.04]">
+              The bracelet
               <br />
-              reach for every day.
+              you reach for
+              <br />
+              every day.
             </h1>
-            <p className="my-[26px] mb-[34px] max-w-[46ch] text-[17.5px] text-[#C3C9DC]">
-              Black and gold, royal blue, pearl, wood and steel — hand-strung one at a time in our
-              own workshop. Worn for protection, bought for the way it looks.
+
+            <p className="mt-7 max-w-[42ch] text-[17px] leading-relaxed text-ink-soft">
+              Hand-strung one at a time in our own workshop — black and gold, royal blue, pearl,
+              wood and steel. Worn for protection, bought for the way it looks.
             </p>
-            <div className="flex flex-wrap gap-3.5">
-              <Link href="/shop" className="btn btn-fill">Browse bracelets</Link>
-              <Link href="/bulk" className="btn btn-line">Get bulk rates</Link>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-[30px] text-sm text-[#9EA7C2]">
-              {[
-                ['Handmade', 'every single piece'],
-                ['Bulk', 'orders welcome'],
-                ['Amazon', 'also listed there'],
-              ].map(([big, small]) => (
-                <div key={big}>
-                  <span className="block font-serif text-[23px] tracking-[0.02em] text-gold-lite">{big}</span>
-                  {small}
-                </div>
-              ))}
+
+            <div className="mt-10 flex flex-wrap items-center gap-7">
+              <Link href="/shop" className="btn btn-fill">Browse the collection</Link>
+              <Link
+                href="/bulk"
+                className="border-b border-night/30 pb-1 text-[13px] font-semibold uppercase tracking-[0.14em] transition-colors hover:border-rani hover:text-rani"
+              >
+                Bulk rates
+              </Link>
             </div>
           </div>
 
           <div className="relative">
-            <div className="absolute -inset-3 border border-gold/25" aria-hidden="true" />
+            <div className="absolute -right-5 -top-5 hidden h-28 w-28 border-r border-t border-night/20 min-[861px]:block" />
+            <div className="absolute -bottom-5 -left-5 hidden h-28 w-28 border-b border-l border-night/20 min-[861px]:block" />
             <Image
               src={hero}
               alt="Black and gold evil eye bracelet"
-              width={900}
-              height={900}
+              width={1000}
+              height={1000}
               priority
-              sizes="(max-width: 860px) 90vw, 44vw"
-              className="relative aspect-square w-full object-cover"
+              sizes="(max-width: 860px) 90vw, 46vw"
+              className="relative aspect-square w-full bg-white object-cover"
             />
           </div>
         </div>
+
+        <div className="shell relative z-10 mt-[70px] grid grid-cols-3 border-t border-night/12 pt-8 max-[620px]:grid-cols-1 max-[620px]:gap-6">
+          {[
+            ['Handmade', 'Every single piece, by hand'],
+            ['Bulk welcome', 'From fifty pieces upward'],
+            ['Across India', 'Delivered in three to five days'],
+          ].map(([big, small]) => (
+            <div key={big} className="pr-8">
+              <p className="font-serif text-[21px]">{big}</p>
+              <p className="mt-1 text-[14px] text-ink-soft">{small}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* bead band */}
-      <div aria-hidden="true" className="flex h-[34px] items-center overflow-hidden bg-night-deep">
-        <svg viewBox="0 0 1200 24" preserveAspectRatio="none" className="h-[22px] w-full opacity-90">
-          <path d="M0 12h1200" fill="none" stroke="#1E5FA8" strokeWidth="1.4" opacity="0.5" />
-          {Array.from({ length: 24 }, (_, i) => (
-            <circle key={i} cx={25 + i * 50} cy="12" r={i % 2 ? 3 : 4} fill={i % 2 ? '#C7A24B' : '#1E5FA8'} />
-          ))}
-        </svg>
-      </div>
-
       {/* ---------------- categories ---------------- */}
-      <section className="bg-marble pb-2.5 pt-[62px]">
+      <section className="bg-marble py-[92px] max-[860px]:py-14">
         <div className="shell">
-          <div className="mb-[34px]">
-            <h2 className="text-[clamp(27px,3.1vw,38px)] leading-tight">Find your colour</h2>
-            <p className="mt-2 max-w-[52ch] text-base text-ink-soft">
-              Same hand-strung build, five different looks.
+          <div className="mb-11">
+            <p className="eyebrow text-rani">The collection</p>
+            <h2 className="mt-4 text-[clamp(28px,3.3vw,40px)]">Find your colour</h2>
+            <p className="mt-3 max-w-[48ch] text-ink-soft">
+              The same hand-strung build, five different looks.
             </p>
           </div>
           <div className="grid grid-cols-5 gap-[18px] max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2">
@@ -109,20 +115,18 @@ export default async function HomePage() {
       </section>
 
       {/* ---------------- featured ---------------- */}
-      <section className="pb-20 pt-[66px]">
+      <section className="py-[96px] max-[860px]:py-14">
         <div className="shell">
-          <div className="mb-[34px] flex flex-wrap items-end justify-between gap-6">
+          <div className="mb-11 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <h2 className="text-[clamp(27px,3.1vw,38px)] leading-tight">Most ordered</h2>
-              <p className="mt-2 max-w-[52ch] text-base text-ink-soft">
-                The designs that move fastest, in retail and in bulk.
-              </p>
+              <p className="eyebrow text-rani">Most ordered</p>
+              <h2 className="mt-4 text-[clamp(28px,3.3vw,40px)]">What people keep buying</h2>
             </div>
-            <Link href="/shop" className="btn btn-dark">See everything</Link>
+            <Link href="/shop" className="btn btn-ghost">See everything</Link>
           </div>
-          <div className="grid grid-cols-4 gap-x-[22px] gap-y-[26px] max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-3.5">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
+          <div className="grid grid-cols-4 gap-x-8 gap-y-14 max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-5 max-[620px]:gap-y-10">
+            {featured.map((p, i) => (
+              <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>
         </div>

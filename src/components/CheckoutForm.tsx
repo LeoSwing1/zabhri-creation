@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Ornament from './icons/Ornament';
 import { useCart } from '@/store/cart';
 import { rupee, shippingFor } from '@/lib/format';
+import { trackBeginCheckout, trackPurchase } from '@/lib/analytics';
 import type { StoreSettings } from '@/lib/types';
 
 const STATES = [
@@ -15,7 +16,7 @@ const STATES = [
   'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ];
 
-type Method = 'razorpay' | 'cod' | 'whatsapp';
+type Method = 'razorpay' | 'cod';
 
 declare global {
   interface Window { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } }
@@ -45,6 +46,15 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
 
   useEffect(() => setMounted(true), []);
 
+  const analyticsItems = () =>
+    lines.map((l) => ({ id: l.slug, name: l.name, price: l.unitPrice, qty: l.qty, variant: l.variantLabel }));
+
+  useEffect(() => {
+    if (mounted && lines.length) trackBeginCheckout(analyticsItems());
+    // fires once the basket is known, not on every quantity tweak
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted]);
+
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const shipping = shippingFor(subtotal, settings.free_ship_above, settings.ship_flat);
   const total = subtotal + shipping;
@@ -53,26 +63,10 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const whatsappOrder = () => {
-    const body = lines
-      .map((l) => `• ${l.name} (${l.variantLabel}) × ${l.qty} — ${rupee(l.unitPrice * l.qty)}`)
-      .join('\n');
-    const msg =
-      `Hello Zabhri Creations 🙏\n\nI'd like to order:\n\n${body}\n\n` +
-      `Items: ${rupee(subtotal)}\nShipping: ${shipping ? rupee(shipping) : 'Free'}\nTotal: ${rupee(total)}\n\n` +
-      `Name: ${form.name}\nAddress: ${form.address}, ${form.city}, ${form.state}\n` +
-      `Pincode: ${form.pincode}\nMobile: ${form.phone}`;
-    window.open(`https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-  };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    if (method === 'whatsapp') {
-      whatsappOrder();
-      return;
-    }
 
     setBusy(true);
     try {
@@ -100,6 +94,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
       }
 
       if (method === 'cod') {
+        trackPurchase(data.order_no, data.total ?? total, analyticsItems());
         clear();
         router.push(`/order/${data.order_no}`);
         return;
@@ -129,6 +124,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
             body: JSON.stringify({ ...resp, order_id: data.order_id }),
           });
           if (v.ok) {
+            trackPurchase(data.order_no, data.total ?? total, analyticsItems());
             clear();
             router.push(`/order/${data.order_no}`);
           } else {
@@ -204,7 +200,6 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           {([
             ['razorpay', 'Pay online — UPI, card, net banking', 'Secure, through Razorpay'],
             ['cod', 'Cash on delivery', codBlocked ? `Available up to ${rupee(settings.cod_max)}` : 'Pay when it arrives'],
-            ['whatsapp', 'Send the order on WhatsApp', 'Your basket arrives as a message'],
           ] as const).map(([val, title, sub]) => {
             const disabled = (val === 'cod' && (!settings.cod_enabled || codBlocked));
             return (
@@ -278,18 +273,12 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           </p>
         )}
 
-        <button type="submit" disabled={busy} className={`btn mt-6 w-full ${method === 'whatsapp' ? 'btn-wa' : 'btn-fill'}`}>
-          {busy
-            ? 'One moment…'
-            : method === 'whatsapp'
-              ? 'Send on WhatsApp'
-              : method === 'cod'
-                ? `Place order — ${rupee(total)}`
-                : `Pay ${rupee(total)}`}
+        <button type="submit" disabled={busy} className="btn btn-fill mt-6 w-full">
+          {busy ? 'One moment…' : method === 'cod' ? `Place order — ${rupee(total)}` : `Pay ${rupee(total)}`}
         </button>
 
         <p className="mt-3.5 text-center text-[12.5px] text-ink-soft">
-          You'll get an email and a WhatsApp confirmation as soon as we have the order.
+          You'll get a confirmation email as soon as we have the order.
         </p>
       </aside>
     </form>

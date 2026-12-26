@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import EnquiryForm from '@/components/EnquiryForm';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import { getSettings } from '@/lib/queries';
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default async function BulkPage() {
 
   return (
     <>
+      <FloatingWhatsApp number={settings.whatsapp_number} />
       <section className="bg-night py-[64px] text-[#EDEFF6] max-[860px]:py-11">
         <div className="shell max-w-[720px]">
           <p className="mb-5 text-[12px] uppercase tracking-[0.2em] text-gold">Bulk &amp; wholesale</p>

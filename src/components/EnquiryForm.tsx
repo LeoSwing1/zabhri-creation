@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Ornament from './icons/Ornament';
+import { trackLead } from '@/lib/analytics';
 
 type Props = {
   kind?: 'product' | 'bulk';
@@ -46,6 +47,7 @@ export default function EnquiryForm({
         setBusy(false);
         return;
       }
+      trackLead(kind);
       setSent(true);
     } catch {
       setError('Network problem. Please try again, or message us on WhatsApp.');
@@ -53,10 +55,10 @@ export default function EnquiryForm({
     }
   }
 
+  // WhatsApp is kept for bulk buyers only — retail enquiries come through this form.
+  const isBulk = kind === 'bulk';
   const waText = encodeURIComponent(
-    kind === 'bulk'
-      ? 'Hello Zabhri Creations 🙏 I would like bulk rates.\n\nName:\nCity:\nApproximate quantity:'
-      : `Hello Zabhri Creations 🙏 Could you share the price for ${productName ?? 'this bracelet'}?\n\nName:\nCity:`
+    'Hello Zabhri Creations 🙏 I would like bulk rates.\n\nName:\nCity:\nApproximate quantity:'
   );
 
   if (sent) {
@@ -67,15 +69,12 @@ export default function EnquiryForm({
         <p className="mx-auto mt-2 max-w-[42ch] text-ink-soft">
           We&apos;ll reply with the rate and availability, usually the same working day.
         </p>
-        <a
-          href={`https://wa.me/${whatsapp}?text=${waText}`}
-          target="_blank"
-          rel="noopener"
-          className="btn btn-wa mt-6"
-        >
-          <Ornament name="i-wa" className="h-[19px] w-[19px]" />
-          Message us instead
-        </a>
+        {isBulk && (
+          <a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener" className="btn btn-wa mt-6">
+            <Ornament name="i-wa" className="h-[19px] w-[19px]" />
+            Message us instead
+          </a>
+        )}
       </div>
     );
   }
@@ -146,10 +145,12 @@ export default function EnquiryForm({
         <button type="submit" disabled={busy} className="btn btn-fill">
           {busy ? 'Sending…' : 'Send enquiry'}
         </button>
-        <a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener" className="btn btn-wa">
-          <Ornament name="i-wa" className="h-[19px] w-[19px]" />
-          WhatsApp
-        </a>
+        {isBulk && (
+          <a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener" className="btn btn-wa">
+            <Ornament name="i-wa" className="h-[19px] w-[19px]" />
+            WhatsApp
+          </a>
+        )}
       </div>
     </form>
   );

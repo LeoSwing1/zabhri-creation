@@ -15,7 +15,6 @@ type Props = {
 
 export default async function OrderDonePage({ params, searchParams }: Props) {
   const [{ orderNo }, sp, settings] = await Promise.all([params, searchParams, getSettings()]);
-  const msg = encodeURIComponent(`Hello Zabhri Creations 🙏 My order number is ${orderNo}. Could you tell me the status?`);
 
   return (
     <section className="bg-paper pb-24 pt-[70px]">
@@ -37,9 +36,9 @@ export default async function OrderDonePage({ params, searchParams }: Props) {
 
         <div className="mt-9 grid gap-3 text-left">
           {[
-            ['Now', 'We have your order and an email is on its way. A WhatsApp confirmation follows shortly.'],
+            ['Now', 'We have your order and a confirmation email is on its way.'],
             ['Next day', 'Your bracelets are checked and packed. Custom pieces go to the workshop.'],
-            ['3–5 days', 'The courier picks up and we send you the tracking number.'],
+            ['3–5 days', 'The courier picks up and we email you the tracking number.'],
           ].map(([when, what]) => (
             <div key={when} className="flex gap-4 border border-marble-lo bg-white p-5">
               <span className="w-[110px] shrink-0 font-serif text-[17px]">{when}</span>
@@ -49,11 +48,8 @@ export default async function OrderDonePage({ params, searchParams }: Props) {
         </div>
 
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a href={`https://wa.me/${settings.whatsapp_number}?text=${msg}`} target="_blank" rel="noopener" className="btn btn-wa">
-            <Ornament name="i-wa" className="h-[19px] w-[19px]" />
-            Ask about this order
-          </a>
-          <Link href="/shop" className="btn btn-dark">Keep browsing</Link>
+          <Link href="/track" className="btn btn-fill">Track this order</Link>
+          <Link href="/shop" className="btn border border-ink/25">Keep browsing</Link>
         </div>
       </div>
     </section>

@@ -56,9 +56,10 @@ create table if not exists product_variants (
   product_id  uuid not null references products(id) on delete cascade,
   label       text not null,
   price_delta int  not null default 0,
-  stock       int  not null default 0,
-  track_stock boolean not null default false,
-  sort        int  not null default 0
+  stock        int  not null default 0,
+  track_stock  boolean not null default false,
+  low_stock_at int  not null default 5,
+  sort         int  not null default 0
 );
 create index if not exists variants_product_idx on product_variants(product_id);
 
@@ -85,6 +86,12 @@ create table if not exists orders (
   razorpay_payment_id text,
   status              order_status not null default 'pending',
   notes               text,
+  -- dispatch
+  courier             text,
+  awb                 text,
+  tracking_url        text,
+  dispatched_at       timestamptz,
+  delivered_at        timestamptz,
   created_at          timestamptz not null default now()
 );
 create index if not exists orders_created_idx on orders(created_at desc);
@@ -106,6 +113,48 @@ create sequence if not exists order_seq start 1001;
 create or replace function next_order_no() returns text language sql as $$
   select 'ZB-' || to_char(now() at time zone 'Asia/Kolkata','YYMMDD') || '-' || nextval('order_seq')::text;
 $$;
+
+-- ---------- stock claiming ----------------------------------------------
+-- One atomic claim for a whole basket: either every line is reserved, or none is.
+create or replace function reserve_stock(lines jsonb)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  item   jsonb;
+  v      product_variants%rowtype;
+  p_name text;
+begin
+  for item in select * from jsonb_array_elements(lines)
+  loop
+    select * into v from product_variants where id = (item->>'variant_id')::uuid for update;
+    if not found then
+      return 'An item in your basket is no longer available.';
+    end if;
+    if v.track_stock then
+      select name_en into p_name from products where id = v.product_id;
+      if v.stock < (item->>'qty')::int then
+        return coalesce(p_name, 'An item') || ' (' || v.label || ') has only ' || v.stock || ' left.';
+      end if;
+      update product_variants set stock = stock - (item->>'qty')::int where id = v.id;
+    end if;
+  end loop;
+  return null;
+end;
+$$;
+
+create or replace function release_stock(lines jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare item jsonb;
+begin
+  for item in select * from jsonb_array_elements(lines)
+  loop
+    update product_variants set stock = stock + (item->>'qty')::int
+     where id = (item->>'variant_id')::uuid and track_stock;
+  end loop;
+end;
+$$;
+
+revoke execute on function reserve_stock(jsonb) from anon, authenticated;
+revoke execute on function release_stock(jsonb) from anon, authenticated;
 
 -- ---------- store settings (single row) ---------------------------------
 create table if not exists store_settings (

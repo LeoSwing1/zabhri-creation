@@ -24,14 +24,14 @@ export default function OrderControls({
     start(async () => {
       setError(null);
       const r = await fn();
-      if (!r.ok) setError(r.error ?? 'Update nahi hua.');
+      if (!r.ok) setError(r.error ?? 'Update failed.');
     });
 
   return (
     <div className="border border-marble-lo bg-white p-6">
       <h2 className="mb-4 font-serif text-[19px]">Status</h2>
 
-      <p className="label">Order kahan tak pahuncha</p>
+      <p className="label">Order stage</p>
       <div className="mb-5 flex flex-wrap gap-2">
         {FLOW.map((v) => (
           <button

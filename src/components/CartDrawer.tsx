@@ -18,16 +18,6 @@ export default function CartDrawer({ settings }: { settings: StoreSettings }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [setOpen]);
 
-  const waHref = () => {
-    const body = lines
-      .map((l) => `• ${l.name} (${l.variantLabel}) × ${l.qty} — ${rupee(l.unitPrice * l.qty)}`)
-      .join('\n');
-    const msg =
-      `Hello Zabhri Creations 🙏\n\nI'd like to order:\n\n${body}\n\n` +
-      `Items: ${rupee(subtotal)}\nShipping: ${shipping ? rupee(shipping) : 'Free'}\n` +
-      `Total: ${rupee(subtotal + shipping)}\n\nName:\nFull address:\nPincode:\nPayment: UPI / COD`;
-    return `https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(msg)}`;
-  };
 
   return (
     <>
@@ -134,13 +124,9 @@ export default function CartDrawer({ settings }: { settings: StoreSettings }) {
                 ? `Shipping ${rupee(shipping)} · add ${rupee(settings.free_ship_above - subtotal)} more for free delivery.`
                 : 'Free shipping on this order.'}
             </p>
-            <Link href="/checkout" onClick={() => setOpen(false)} className="btn btn-dark mb-2.5 w-full">
+            <Link href="/checkout" onClick={() => setOpen(false)} className="btn btn-fill w-full">
               Go to checkout
             </Link>
-            <a href={waHref()} target="_blank" rel="noopener" className="btn btn-wa w-full">
-              <Ornament name="i-wa" className="h-[19px] w-[19px]" />
-              Order on WhatsApp
-            </a>
           </div>
         )}
       </aside>

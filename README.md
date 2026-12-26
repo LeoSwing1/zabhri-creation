@@ -137,34 +137,154 @@ Set `NEXT_PUBLIC_SITE_URL` to the live domain so canonical URLs and Open Graph t
 
 > Not verified from here: the Cloudflare build and deploy were configured but could not be run in
 > the environment this was built in. The first `npm run deploy` should be done with someone watching.
+> The dispatch flow, `/track` and stock claiming were built and type-checked but need a live
+> Supabase to exercise end to end — place one test order, let it take stock, ship it and cancel
+> another before handing the admin to the client.
 
 ---
+
+## The visual system
+
+The palette comes from the logo: the wordmark's maroon and the butterfly's pink.
+
+| token | value | used for |
+| --- | --- | --- |
+| `night` | `#5E0A26` | headings on light, dark grounds, outlines |
+| `rani` | `#C8155C` | the single primary action, eyebrows, low-stock |
+| `paper` | `#FAF7F2` | the page — warm bone, deliberately **not** pink |
+| `marble` | `#F1ECE4` | alternating section bands |
+| `ink` | `#241318` | body text |
+
+The brand colour is kept rare on purpose. Pink as a background reads cheap; pink as the one
+accent on a bone ground reads expensive. If you add a component, reach for ink and bone first.
+
+Type: Marcellus for display set tight (`-0.012em`), Karla for body, and small caps with wide
+tracking (`.eyebrow`, `.label`) for every label. Buttons are uppercase and outline-first —
+`.btn-fill` is reserved for the one primary action on a page.
+
+Product photography is cut out of its original background and composited onto one shared
+backdrop at a fixed scale with the same soft shadow, so the grid reads as one set. The script
+that does it is not in the repo; if you add a product, shoot it on a plain white sheet and the
+same treatment can be applied.
 
 ## What's in here
 
 ```
 src/app/            pages — home, shop, product, bulk, about, help, checkout, order, admin
-src/app/api/        orders, Razorpay verification, enquiries
+src/app/api/        orders, Razorpay verification, enquiries, order tracking
 src/components/     storefront UI; admin/ holds the admin-only pieces
 src/lib/            Supabase clients, queries, server-side pricing, email, Razorpay, demo catalogue
 src/store/cart.ts   cart (persists in localStorage, falls back to memory if blocked)
-public/products/    product and workshop photography
-supabase/           schema.sql and seed.sql
+public/brand/       logo lockup, butterfly mark (light variant for dark grounds), app icons
+public/products/    product and workshop photography, cut out onto one shared backdrop
+supabase/           schema.sql, seed.sql, migration-dispatch.sql, migration-stock.sql
 ```
 
 ### Admin (`/admin`)
 
 - **Orders** — newest first, status and payment chips, one-click WhatsApp reply to the customer.
 - **Products** — add and edit, set prices (this is what turns enquiry into checkout), show/hide.
-  Sizes are still edited in the Supabase `product_variants` table.
+  Size *labels* are still edited in the Supabase `product_variants` table; their stock is in Stock.
+- **Stock** — counts, low-stock warnings and per-size tracking.
 - **Settings** — free-shipping threshold, shipping charge, COD on/off and ceiling, WhatsApp number,
   announcement strip. Applies to the site immediately.
 
-### Three ways to buy
+### Dispatch
 
-Online (Razorpay), cash on delivery, and WhatsApp — the WhatsApp route builds the full itemised
-message with sizes and address fields. While prices are on request, the enquiry form and WhatsApp
-are the live paths.
+Admin → an order → **Dispatch**. Choose the courier, paste the AWB, save. That one action:
+
+- marks the order **shipped** and stamps the dispatch time;
+- builds the tracking link itself for the nine couriers in `src/lib/couriers.ts`
+  (Delhivery, Blue Dart, DTDC, Xpressbees, Ecom Express, Shadowfax, India Post, Shiprocket,
+  Amazon Shipping) — or you can paste a link by hand;
+- emails the customer the courier, the AWB and a **Track this parcel** button;
+- offers a one-click WhatsApp message with the same details.
+
+**Mark delivered** closes the order out and stamps the delivery time.
+
+If you already ran an earlier `schema.sql`, run `supabase/migration-dispatch.sql` once to add the
+dispatch columns. A fresh `schema.sql` already has them.
+
+### Customer order tracking
+
+`/track` — the customer enters their order number **and** the mobile number used on the order.
+Both must match, so the page cannot be used to look up other people's orders. It shows a stage
+timeline, the courier and AWB, and a link straight to the courier's tracking page.
+
+### Analytics
+
+GA4 and the Meta Pixel load **only when their IDs are set**:
+
+```
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+NEXT_PUBLIC_META_PIXEL_ID=000000000000000
+```
+
+Events fired: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` and `generate_lead` (on an
+enquiry), with the Meta equivalents. Every call is wrapped so a blocked or missing tag can never
+break the shop. `purchase` fires after payment verification, not before, so the numbers are real.
+
+### Stock
+
+Admin → **Stock**. Every size of every product, with filters for tracked, running low and sold out.
+Adjust with −/+/+10, or **edit** to set the count, the low-stock warning level, and whether that
+size is tracked at all.
+
+- **Tracking off** (the default) — the size always sells, nothing is counted.
+- **Tracking on** — stock is claimed the moment an order is placed, through a single Postgres
+  function that locks the rows, so two customers cannot both take the last piece. If any line in
+  the basket is short, the whole order is refused and nothing is deducted.
+- **Cancelling an order** in the admin puts its stock back, once.
+
+On the shop, a sold-out size is struck through in the size picker, the card gets a **Sold out**
+panel, and the button becomes **Tell me when it's back**, which opens the enquiry form. At or below
+the warning level the card shows "Only N left".
+
+On an existing database run `supabase/migration-stock.sql` once. A fresh `schema.sql` has it all.
+
+> Stock stays claimed on an unpaid online order until someone cancels it in the admin. At this
+> volume that is the right trade; a Razorpay webhook that auto-cancels abandoned orders is the fix
+> when it starts to matter.
+
+### The product viewer
+
+`src/components/ProductViewer.tsx` is the main image stage on a product page.
+
+- **Tilt** — the image leans toward the pointer with a sheen that follows it, so the surface
+  reads as a physical object rather than a flat photo.
+- **Magnifier** — a round lens on desktop at 2.4×, sampling the pixel under the pointer.
+- **Lightbox** — click or press Enter for a full-screen view; click again for 2× zoom and pan,
+  arrow keys move between photos, Escape closes.
+- **360 spin** — pass a `spin` array of 8 or more turntable frames and the stage becomes
+  drag-to-rotate, with the thumbnails hidden. With fewer frames it stays on tilt and magnify.
+
+A true 360 needs the product shot on a turntable, roughly 24–36 frames at even angles on a plain
+white sheet. The component is ready for them; nothing in the code needs to change.
+
+### Add-to-basket animation
+
+Adding an item flies a round token of the product photo into the header basket, which then pulses,
+and the count badge pops as it lands. Cards and sections also settle in as they scroll into view
+(`.reveal`, driven by `animation-timeline: view()`, with a static fallback).
+It runs on the click, never on load. With "reduce motion" on, only the badge pulses. The basket
+drawer deliberately does **not** spring open on add — the flight and the badge are the feedback,
+and a drawer would cover both. `src/lib/flyToCart.ts`, and `#cart-button` is the target.
+
+### WhatsApp is for bulk buyers only
+
+Retail customers check out on the site. WhatsApp appears **only** on `/bulk` — the enquiry form's
+button and the floating button, both of which open a message pre-filled for bulk rates. It is not
+on product pages, the basket, checkout, order confirmation or tracking, and a retail price-enquiry
+acknowledgement email does not mention it either. The admin keeps its own one-click WhatsApp for
+messaging a customer about their order — that is the shop reaching out, not an inbound channel.
+
+### Two ways to buy
+
+Online (Razorpay) and cash on delivery. While prices are on request, the enquiry form is the live
+path for retail and WhatsApp is the live path for bulk.
+
+**Buy now** sits beside **Add to basket** on the product page, and as a small link on each card.
+It adds the item and goes straight to checkout, skipping the basket drawer.
 
 ### The opening splash
 
@@ -175,14 +295,25 @@ shop renders underneath, so crawlers see the full content. To remove it, delete 
 
 ---
 
+## Still to come
+
+- **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam
+  pieces being made, but there are no product photos of them yet. The category and cards are a
+  half-day's work once the photos exist.
+- **360 turntable frames** for the viewer (see above).
+
 ## Before going live
 
-- [ ] Prices for all 9 products (this is the one thing blocking real checkout)
+- [ ] **Real prices for all 9 products.** The demo catalogue carries placeholder rates so the full
+      shop works out of the box; the database seed leaves price empty on purpose, so a live store
+      never inherits them. Put the real rates in Admin → Products.
 - [ ] Domain, then business email on it, then Brevo domain verification
 - [ ] Razorpay KYC: business PAN, owner PAN and Aadhaar, bank account and IFSC, GST certificate
 - [ ] Courier account and pickup address
 - [ ] GSTIN into the footer (currently reads "GSTIN pending")
-- [ ] Reshoot two photos — the Pearl & Black bracelet and a few others have the brand's own logo
-      card in frame, which reads as clutter on a product card
+- [ ] Reshoot two photos — **Royal Blue** and **Pearl & Black** have the brand's own logo card
+      resting against the beads. Everything else has been cut out and placed on one shared
+      backdrop; these two cannot be, because the card touches the product. A plain white-sheet
+      reshoot of those two is all that is missing for a fully uniform grid.
 - [ ] Confirm the sizes actually stocked — everything currently says "Free size (stretch)"
 - [ ] Real customer reviews, if the client wants a reviews section

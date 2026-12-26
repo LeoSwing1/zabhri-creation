@@ -4,7 +4,7 @@ export type Category = {
 
 export type Variant = {
   id: string; product_id: string; label: string; price_delta: number;
-  stock: number; track_stock: boolean; sort: number;
+  stock: number; track_stock: boolean; low_stock_at: number; sort: number;
 };
 
 export type Product = {
@@ -35,6 +35,12 @@ export type Order = {
   payment_method: string; payment_status: 'unpaid' | 'paid' | 'refunded' | 'failed';
   razorpay_order_id: string | null; razorpay_payment_id: string | null;
   status: 'pending' | 'confirmed' | 'packed' | 'shipped' | 'delivered' | 'cancelled';
-  notes: string | null; created_at: string;
+  notes: string | null;
+  courier: string | null;
+  awb: string | null;
+  tracking_url: string | null;
+  dispatched_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
   order_items?: OrderItem[];
 };

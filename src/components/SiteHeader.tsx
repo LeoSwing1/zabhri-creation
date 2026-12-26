@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import Image from 'next/image';
 import Ornament from './icons/Ornament';
 import { useCart } from '@/store/cart';
 import type { StoreSettings } from '@/lib/types';
@@ -23,33 +24,37 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
   return (
     <>
       {/* ribbon */}
-      <div className="bg-night-deep text-[13.5px] tracking-[0.02em] text-gold-lite">
-        <div className="shell flex min-h-10 flex-wrap items-center justify-between gap-y-1 py-[7px] max-[620px]:justify-center max-[620px]:gap-1 max-[620px]:text-center">
+      <div className="border-b border-night/10 bg-paper text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
+        <div className="shell flex min-h-9 flex-wrap items-center justify-between gap-y-1 py-2 max-[620px]:justify-center max-[620px]:gap-1 max-[620px]:text-center">
           <span>
-            <span className="font-deva">नज़र सुरक्षा</span>
-            <span className="max-[620px]:hidden"> &nbsp;·&nbsp; {settings.announcement}</span>
+            <span className="max-[620px]:hidden">{settings.announcement}</span>
+            <span className="min-[621px]:hidden">Handmade in our own workshop</span>
           </span>
           <span>
-            <b className="font-semibold text-white">₹{settings.free_ship_above}+</b> free shipping
-            {settings.cod_enabled && <span className="max-[620px]:hidden"> &nbsp;·&nbsp; COD available</span>}
-            &nbsp;·&nbsp;
-            <a href={`tel:${tel}`} className="hover:text-white">{settings.store_phone}</a>
+            <span className="max-[620px]:hidden">Free shipping over ₹{settings.free_ship_above}</span>
+            <span className="max-[620px]:hidden"> &nbsp;·&nbsp; </span>
+            <a href={`tel:${tel}`} className="hover:text-night">{settings.store_phone}</a>
           </span>
         </div>
       </div>
 
       {/* header */}
-      <header className="sticky top-0 z-50 border-b border-gold/30 bg-night">
-        <div className="shell relative flex min-h-[76px] items-center gap-6 max-[620px]:min-h-[64px] max-[620px]:gap-3">
-          <Link href="/" className="mr-auto flex items-center gap-3 text-white">
-            <Ornament name="i-seal" className="h-[42px] w-[42px] shrink-0 max-[620px]:h-[34px] max-[620px]:w-[34px]" />
+      <header className="sticky top-0 z-50 border-b border-night/10 bg-paper/95 backdrop-blur">
+        <div className="shell relative flex min-h-[72px] items-center gap-6 max-[620px]:min-h-[60px] max-[620px]:gap-3">
+          <Link href="/" className="mr-auto flex items-center gap-3 text-night">
+            <Image
+              src="/brand/mark-180.png"
+              alt=""
+              width={180}
+              height={180}
+              priority
+              className="h-[44px] w-[44px] shrink-0 object-contain max-[620px]:h-[36px] max-[620px]:w-[36px]"
+            />
             <span>
-              <span className="block font-serif text-[23px] leading-[1.05] tracking-[0.04em] max-[620px]:whitespace-nowrap max-[620px]:text-[19px]">
+              <span className="block font-serif text-[21px] leading-[1.05] tracking-[0.02em] max-[620px]:whitespace-nowrap max-[620px]:text-[18px]">
                 Zabhri Creations
               </span>
-              <span className="block text-[11.5px] uppercase tracking-[0.17em] text-gold max-[620px]:hidden">
-                Handmade with love
-              </span>
+              <span className="eyebrow mt-0.5 text-rani max-[620px]:hidden">Handmade with love</span>
             </span>
           </Link>
 
@@ -57,8 +62,8 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
             id="nav"
             className={
               menu
-                ? 'absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-gold/30 bg-night px-[4vw] pb-6 pt-[18px]'
-                : 'flex gap-6 text-[15px] tracking-[0.03em] max-[860px]:hidden'
+                ? 'absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-night/10 bg-paper px-[4vw] pb-6 pt-[18px]'
+                : 'flex gap-7 text-[11.5px] font-semibold uppercase tracking-[0.16em] max-[860px]:hidden'
             }
           >
             {NAV.map((n) => (
@@ -68,8 +73,8 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
                 onClick={() => setMenu(false)}
                 className={
                   menu
-                    ? 'border-b border-white/10 py-[11px] text-[#D7DBEA] hover:text-white'
-                    : 'border-b-[1.5px] border-transparent py-1.5 text-[#D7DBEA] hover:border-gold hover:text-white'
+                    ? 'border-b border-night/10 py-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink hover:text-rani'
+                    : 'border-b border-transparent py-1.5 text-ink-soft transition-colors hover:border-rani hover:text-night'
                 }
               >
                 {n.label}
@@ -83,7 +88,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
               onClick={() => setMenu((m) => !m)}
               aria-label="Open menu"
               aria-expanded={menu}
-              className="grid h-[42px] w-[42px] place-items-center rounded-sm border border-white/20 text-white hover:border-gold hover:text-gold-lite min-[861px]:hidden max-[620px]:h-[38px] max-[620px]:w-[38px]"
+              className="grid h-[42px] w-[42px] place-items-center border border-night/15 text-night transition-colors hover:border-night min-[861px]:hidden max-[620px]:h-[38px] max-[620px]:w-[38px]"
             >
               <Ornament name={menu ? 'i-close' : 'i-menu'} className="h-[22px] w-[22px]" />
             </button>
@@ -91,20 +96,22 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
             <Link
               href="/shop"
               aria-label="Search products"
-              className="grid h-[42px] w-[42px] place-items-center rounded-sm border border-white/20 text-white hover:border-gold hover:text-gold-lite max-[620px]:h-[38px] max-[620px]:w-[38px]"
+              className="grid h-[42px] w-[42px] place-items-center border border-night/15 text-night transition-colors hover:border-night max-[620px]:h-[38px] max-[620px]:w-[38px]"
             >
               <Ornament name="i-search" className="h-5 w-5" />
             </Link>
 
             <button
+              id="cart-button"
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Open basket"
-              className="relative grid h-[42px] w-[42px] place-items-center rounded-sm border border-white/20 text-white hover:border-gold hover:text-gold-lite max-[620px]:h-[38px] max-[620px]:w-[38px]"
+              className="relative grid h-[42px] w-[42px] place-items-center border border-night/15 text-night transition-colors hover:border-night max-[620px]:h-[38px] max-[620px]:w-[38px]"
             >
               <Ornament name="i-basket" className="h-[21px] w-[21px]" />
               {count > 0 && (
-                <span className="absolute -right-[7px] -top-[7px] min-w-[21px] rounded-[11px] bg-kesari px-[5px] text-center font-sans text-xs font-semibold leading-[21px] text-white">
+                <span key={count}
+                  className="pip-in absolute -right-[7px] -top-[7px] min-w-[20px] rounded-full bg-rani px-[5px] text-center font-sans text-[11px] font-semibold leading-[20px] text-white">
                   {count}
                 </span>
               )}

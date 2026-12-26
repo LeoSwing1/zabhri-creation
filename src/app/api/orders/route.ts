@@ -66,8 +66,27 @@ export async function POST(req: Request) {
 
   const sb = supabaseAdmin();
 
+  // Claim the stock before anything else. Either the whole basket is reserved
+  // or nothing is, so two people cannot both take the last piece.
+  const { data: stockErr, error: rpcErr } = await sb.rpc('reserve_stock', {
+    lines: priced.reserveLines,
+  });
+  if (rpcErr) {
+    return NextResponse.json({ error: 'We could not check stock. Please try again.' }, { status: 500 });
+  }
+  if (stockErr) {
+    return NextResponse.json({ error: stockErr as string }, { status: 409 });
+  }
+
+  const releaseStock = () =>
+    sb.rpc('release_stock', { lines: priced.reserveLines }).then(
+      () => undefined,
+      () => undefined
+    );
+
   const { data: noRow, error: noErr } = await sb.rpc('next_order_no');
   if (noErr || !noRow) {
+    await releaseStock();
     return NextResponse.json({ error: 'We could not start that order. Please try again.' }, { status: 500 });
   }
   const orderNo = noRow as unknown as string;
@@ -80,6 +99,7 @@ export async function POST(req: Request) {
       notes: { order_no: orderNo, customer: who.customer.customer_name },
     });
     if (!created) {
+      await releaseStock();
       return NextResponse.json({ error: 'Payment could not be started. Please try again.' }, { status: 502 });
     }
     rzpOrderId = created.id;
@@ -102,6 +122,7 @@ export async function POST(req: Request) {
     .single();
 
   if (orderErr || !order) {
+    await releaseStock();
     return NextResponse.json({ error: 'The order could not be saved. Please try again.' }, { status: 500 });
   }
 
@@ -110,6 +131,7 @@ export async function POST(req: Request) {
     .insert(priced.items.map((i) => ({ ...i, order_id: order.id })));
   if (itemErr) {
     await sb.from('orders').delete().eq('id', order.id);
+    await releaseStock();
     return NextResponse.json({ error: 'The order could not be saved. Please try again.' }, { status: 500 });
   }
 

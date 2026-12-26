@@ -18,6 +18,7 @@ export async function priceCart(lines: IncomingLine[]) {
 
   const [products, settings] = await Promise.all([getProducts(), getSettings()]);
   const items: OrderItem[] = [];
+  const reserveLines: { variant_id: string; qty: number }[] = [];
 
   for (const line of lines) {
     const qty = Math.floor(Number(line.qty));
@@ -36,8 +37,15 @@ export async function priceCart(lines: IncomingLine[]) {
       return { ok: false as const, error: `Please choose a size for ${product.name_en}.` };
     }
     if (variant?.track_stock && variant.stock < qty) {
-      return { ok: false as const, error: `${product.name_en} (${variant.label}) is not in stock in that quantity.` };
+      return {
+        ok: false as const,
+        error:
+          variant.stock > 0
+            ? `${product.name_en} (${variant.label}) has only ${variant.stock} left.`
+            : `${product.name_en} (${variant.label}) is sold out.`,
+      };
     }
+    if (variant) reserveLines.push({ variant_id: variant.id, qty });
 
     if (typeof product.price !== 'number' || product.price <= 0) {
       return {
@@ -60,7 +68,7 @@ export async function priceCart(lines: IncomingLine[]) {
   const subtotal = items.reduce((n, i) => n + i.line_total, 0);
   const shipping = shippingFor(subtotal, settings.free_ship_above, settings.ship_flat);
 
-  return { ok: true as const, items, subtotal, shipping, total: subtotal + shipping, settings };
+  return { ok: true as const, items, reserveLines, subtotal, shipping, total: subtotal + shipping, settings };
 }
 
 /** Light validation of the delivery details. */

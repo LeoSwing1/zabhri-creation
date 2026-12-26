@@ -4,9 +4,9 @@ import type { Category, Product, StoreSettings } from './types';
  * Demo catalogue used when Supabase env vars are not set.
  * Mirrors supabase/seed.sql so the site runs before the database is wired up.
  *
- * Every product ships with `price: null` — the storefront shows "Price on request"
- * and routes to the enquiry flow until the client confirms rates. Entering a price
- * in the admin turns that product into a normal buyable item, with no code change.
+ * Carries demo rates so the full shop works immediately. A product with no price
+ * still falls back to "Price on request" and the enquiry flow, so the shop keeps working
+ * while a single item is being re-rated.
  */
 
 export const FALLBACK_SETTINGS: StoreSettings = {
@@ -32,6 +32,23 @@ type Seed = {
   slug: string; en: string; hi: string; blurb: string; desc: string;
   cat: string; tag: string | null; icon: string; material: string;
   featured?: boolean; images: string[];
+};
+
+/**
+ * Demo rates so the whole shop — basket, buy now, checkout — works out of the box.
+ * Replace them with the client's real rates in Admin → Products; the database
+ * seed deliberately leaves price null so a live store never inherits these.
+ */
+const DEMO_PRICE: Record<string, [number, number]> = {
+  'black-gold-evil-eye': [499, 899],
+  'gold-accent-evil-eye': [649, 1099],
+  'royal-blue-evil-eye': [399, 699],
+  'pearl-black-evil-eye': [449, 799],
+  'silver-steel-evil-eye': [599, 999],
+  'rainbow-wood-evil-eye': [299, 549],
+  'sunset-orange-evil-eye': [349, 599],
+  'skull-mala-tassel': [899, 1499],
+  'couple-evil-eye-set': [849, 1499],
 };
 
 const SEED: Seed[] = [
@@ -110,8 +127,8 @@ export const FALLBACK_PRODUCTS: Product[] = SEED.map((s, i) => {
     blurb: s.blurb,
     description: s.desc,
     category_id: cat.id,
-    price: null,
-    mrp: null,
+    price: DEMO_PRICE[s.slug]?.[0] ?? null,
+    mrp: DEMO_PRICE[s.slug]?.[1] ?? null,
     tag: s.tag,
     icon: s.icon,
     images: s.images,
@@ -129,6 +146,7 @@ export const FALLBACK_PRODUCTS: Product[] = SEED.map((s, i) => {
         price_delta: 0,
         stock: 0,
         track_stock: false,
+        low_stock_at: 5,
         sort: 1,
       },
     ],

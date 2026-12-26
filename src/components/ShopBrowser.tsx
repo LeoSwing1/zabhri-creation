@@ -38,7 +38,7 @@ export default function ShopBrowser({ products, categories }: Props) {
 
   return (
     <>
-      <div className="mb-[30px] flex flex-wrap items-center gap-2.5">
+      <div className="mb-12 flex flex-wrap items-center gap-2.5 border-y border-night/10 py-4">
         <button type="button" onClick={() => choose('all')} aria-pressed={cat === 'all'} className="chip">
           All
         </button>
@@ -54,7 +54,7 @@ export default function ShopBrowser({ products, categories }: Props) {
           </button>
         ))}
 
-        <label className="ml-auto flex items-center gap-2.5 border-b-[1.5px] border-ink/30 px-0.5 py-1.5 max-[620px]:ml-0 max-[620px]:w-full">
+        <label className="ml-auto flex items-center gap-2.5 border-b border-night/25 px-0.5 py-1.5 max-[620px]:ml-0 max-[620px]:w-full">
           <Ornament name="i-search" className="h-[17px] w-[17px]" />
           <span className="sr-only">Search products</span>
           <input
@@ -63,7 +63,7 @@ export default function ShopBrowser({ products, categories }: Props) {
             onChange={(e) => setQ(e.target.value)}
             placeholder="black gold, blue, pearl…"
             autoComplete="off"
-            className="w-[190px] border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-soft/60 max-[620px]:w-full"
+            className="w-[180px] border-0 bg-transparent text-[13px] uppercase tracking-[0.08em] text-ink outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-soft/60 max-[620px]:w-full"
           />
         </label>
       </div>
@@ -74,9 +74,9 @@ export default function ShopBrowser({ products, categories }: Props) {
           Try another word, or ask us — we make custom colourways too.
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-x-[22px] gap-y-[26px] max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-3.5 max-[620px]:gap-y-[18px]">
-          {list.map((p) => (
-            <ProductCard key={p.id} product={p} />
+        <div className="grid grid-cols-4 gap-x-8 gap-y-14 max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-5 max-[620px]:gap-y-10">
+          {list.map((p, i) => (
+            <ProductCard key={p.id} product={p} index={i} />
           ))}
         </div>
       )}

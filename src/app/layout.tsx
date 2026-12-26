@@ -11,8 +11,8 @@ import Sprite from '@/components/icons/Sprite';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import CartDrawer from '@/components/CartDrawer';
-import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import Splash, { SplashGate } from '@/components/Splash';
+import Analytics from '@/components/Analytics';
 import { getSettings } from '@/lib/queries';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zabhricreations.com';
@@ -37,9 +37,16 @@ export const metadata: Metadata = {
     description: 'Hand-strung evil eye bracelets from our own workshop. Retail and bulk, across India.',
   },
   alternates: { canonical: '/' },
+  icons: {
+    icon: [
+      { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/brand/icon-192.png',
+  },
 };
 
-export const viewport = { themeColor: '#141B38' };
+export const viewport = { themeColor: '#6B0B2C' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
@@ -73,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main>{children}</main>
         <SiteFooter settings={settings} />
         <CartDrawer settings={settings} />
-        <FloatingWhatsApp number={settings.whatsapp_number} />
+        <Analytics />
       </body>
     </html>
   );

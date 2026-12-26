@@ -5,13 +5,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        night: { DEFAULT: '#141B38', deep: '#0C1127', soft: '#1E2850' },
-        marble: { DEFAULT: '#E9E6DA', lo: '#DDD8C8' },
-        paper: '#F5F3EC',
-        ink: { DEFAULT: '#1A1915', soft: '#4A4740' },
+        // Taken from the brand mark: the wordmark's maroon and the butterfly's pink.
+        night: { DEFAULT: '#5E0A26', deep: '#3A0517', soft: '#8E1443' },
+        // Warm bone, not pink. The brand colour earns its weight by being rare.
+        marble: { DEFAULT: '#F1ECE4', lo: '#E2DACE' },
+        paper: '#FAF7F2',
+        ink: { DEFAULT: '#241318', soft: '#6E5B5F' },
         gold: { DEFAULT: '#C7A24B', lite: '#E8CE87', deep: '#8E6F27' },
-        kesari: '#E2601B',
-        mor: '#16776B',
+        kesari: '#C8155C',          // rani pink — the primary action colour
+        rani: { DEFAULT: '#C8155C', lite: '#EE6AA0' },
+        mor: '#117A5E',             // success / in stock
       },
       fontFamily: {
         serif: ['var(--font-marcellus)', 'Georgia', 'serif'],

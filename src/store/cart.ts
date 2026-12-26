@@ -59,12 +59,14 @@ export const useCart = create<CartState>()(
       add: (line, qty = 1) =>
         set((s) => {
           const i = s.lines.findIndex((l) => sameLine(l, line));
+          // The drawer is not forced open: the flight to the basket and the
+          // badge already say it landed, and a drawer would cover both.
           if (i >= 0) {
             const lines = [...s.lines];
             lines[i] = { ...lines[i], qty: lines[i].qty + qty };
-            return { lines, open: true };
+            return { lines };
           }
-          return { lines: [...s.lines, { ...line, qty }], open: true };
+          return { lines: [...s.lines, { ...line, qty }] };
         }),
 
       setQty: (index, qty) =>

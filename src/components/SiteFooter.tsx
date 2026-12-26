@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Ornament from './icons/Ornament';
+import Image from 'next/image';
 import type { StoreSettings } from '@/lib/types';
 
 export default function SiteFooter({ settings }: { settings: StoreSettings }) {
@@ -8,8 +8,14 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
     <footer className="bg-night-deep pb-6 pt-[62px] text-[15px] text-[#A9B1C9]">
       <div className="shell grid grid-cols-[1.4fr_1fr_1fr_1.1fr] gap-10 max-[1040px]:grid-cols-2 max-[620px]:grid-cols-1 max-[620px]:gap-8">
         <div>
-          <Ornament name="i-seal" className="mb-4 h-10 w-10" />
-          <h4 className="mb-4 font-serif text-[17px] tracking-[0.03em] text-white">Zabhri Creations</h4>
+          <Image
+            src="/brand/mark-light-180.png"
+            alt="Zabhri Creations"
+            width={180}
+            height={180}
+            className="mb-4 h-12 w-12 object-contain"
+          />
+          <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Zabhri Creations</h4>
           <p className="mb-3.5 max-w-[38ch] leading-relaxed">
             Hand-strung evil eye bracelets, made in our own workshop by a team of women. Retail and bulk, across India.
           </p>
@@ -38,14 +44,10 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
         <div>
           <h4 className="mb-4 font-serif text-[17px] tracking-[0.03em] text-white">Help</h4>
           <ul className="grid gap-2.5">
+            <li><Link href="/track" className="hover:text-gold-lite">Track your order</Link></li>
             <li><Link href="/about" className="hover:text-gold-lite">Our workshop</Link></li>
             <li><Link href="/help" className="hover:text-gold-lite">Delivery &amp; returns</Link></li>
             <li><Link href="/bulk" className="hover:text-gold-lite">Bulk &amp; wholesale</Link></li>
-            <li>
-              <a href={`https://wa.me/${settings.whatsapp_number}`} target="_blank" rel="noopener" className="hover:text-gold-lite">
-                WhatsApp par baat karein
-              </a>
-            </li>
           </ul>
         </div>
 

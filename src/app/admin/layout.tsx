@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false } };
 const TABS = [
   { href: '/admin', label: 'Orders' },
   { href: '/admin/products', label: 'Products' },
+  { href: '/admin/stock', label: 'Stock' },
   { href: '/admin/settings', label: 'Settings' },
 ];
 

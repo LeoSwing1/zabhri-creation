@@ -10,7 +10,7 @@ const PRODUCT_COLS = `
   id, slug, name_en, name_hi, blurb, description, category_id, price, mrp, tag, icon,
   images, metal, is_featured, is_active, sort, created_at,
   categories ( slug, name_en, name_hi ),
-  product_variants ( id, product_id, label, price_delta, stock, track_stock, sort )
+  product_variants ( id, product_id, label, price_delta, stock, track_stock, low_stock_at, sort )
 `;
 
 const bySort = <T extends { sort: number }>(rows: T[]) => [...rows].sort((a, b) => a.sort - b.sort);

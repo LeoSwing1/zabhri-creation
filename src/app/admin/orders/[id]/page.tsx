@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { dbConfigured } from '@/lib/queries';
 import { rupee, dateIN } from '@/lib/format';
 import OrderControls from '@/components/admin/OrderControls';
+import DispatchPanel from '@/components/admin/DispatchPanel';
 import type { Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -23,14 +24,14 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const order = data as Order;
 
   const waText = encodeURIComponent(
-    `Jai Shree Shyam 🙏\n\n${order.customer_name} ji, aapka order ${order.order_no} mil gaya hai. ` +
-    `Total ${rupee(order.total)}. Hum jald hi dispatch kar denge.`
+    `Hello ${order.customer_name} 🙏\n\nWe have your Zabhri Creations order ${order.order_no}. ` +
+    `Total ${rupee(order.total)}. We'll let you know as soon as it ships.`
   );
 
   return (
     <section className="shell py-10">
       <Link href="/admin" className="text-[14px] text-ink-soft underline-offset-4 hover:underline">
-        ← Sab orders
+        ← All orders
       </Link>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
@@ -49,9 +50,9 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <thead>
               <tr className="border-b border-marble-lo text-left text-[13px] text-ink-soft">
                 <th className="px-5 py-3 font-medium">Item</th>
-                <th className="px-5 py-3 font-medium">Naap</th>
+                <th className="px-5 py-3 font-medium">Size</th>
                 <th className="px-5 py-3 text-right font-medium">Rate</th>
-                <th className="px-5 py-3 text-right font-medium">Nag</th>
+                <th className="px-5 py-3 text-right font-medium">Qty</th>
                 <th className="px-5 py-3 text-right font-medium">Total</th>
               </tr>
             </thead>
@@ -67,7 +68,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               ))}
             </tbody>
             <tfoot className="border-t border-marble-lo">
-              <tr><td colSpan={4} className="px-5 py-2 text-right text-ink-soft">Saman</td><td className="px-5 py-2 text-right">{rupee(order.subtotal)}</td></tr>
+              <tr><td colSpan={4} className="px-5 py-2 text-right text-ink-soft">Items</td><td className="px-5 py-2 text-right">{rupee(order.subtotal)}</td></tr>
               <tr><td colSpan={4} className="px-5 py-2 text-right text-ink-soft">Shipping</td><td className="px-5 py-2 text-right">{order.shipping ? rupee(order.shipping) : 'Free'}</td></tr>
               <tr><td colSpan={4} className="px-5 py-3 text-right text-[16px]">Total</td><td className="px-5 py-3 text-right font-serif text-[20px]">{rupee(order.total)}</td></tr>
             </tfoot>
@@ -76,7 +77,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
         <aside className="grid gap-6">
           <div className="border border-marble-lo bg-white p-6">
-            <h2 className="mb-4 font-serif text-[19px]">Bhejna kahan hai</h2>
+            <h2 className="mb-4 font-serif text-[19px]">Ship to</h2>
             <p className="text-[15px] leading-relaxed">
               <strong>{order.customer_name}</strong><br />
               {order.address}<br />
@@ -86,10 +87,22 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             </p>
             {order.notes && (
               <p className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[14px]">
-                <strong>Customer ne likha:</strong> {order.notes}
+                <strong>Customer note:</strong> {order.notes}
               </p>
             )}
           </div>
+
+          <DispatchPanel
+            orderId={order.id}
+            orderNo={order.order_no}
+            status={order.status}
+            courier={order.courier}
+            awb={order.awb}
+            trackingUrl={order.tracking_url}
+            dispatchedAt={order.dispatched_at}
+            deliveredAt={order.delivered_at}
+            customerPhone={order.phone}
+          />
 
           <OrderControls
             orderId={order.id}

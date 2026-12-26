@@ -1,64 +1,79 @@
 'use client';
 
-import { useState } from 'react';
-import Ornament from './icons/Ornament';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useCart } from '@/store/cart';
 import { rupee, hasPrice } from '@/lib/format';
-import type { Product, StoreSettings } from '@/lib/types';
+import { trackViewItem, trackAddToCart } from '@/lib/analytics';
+import { flyToCart } from '@/lib/flyToCart';
+import type { Product } from '@/lib/types';
 
-export default function ProductBuy({
-  product,
-  settings,
-}: {
-  product: Product;
-  settings: StoreSettings;
-}) {
+export default function ProductBuy({ product }: { product: Product }) {
   const variants = product.product_variants ?? [];
   const [pick, setPick] = useState(0);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const add = useCart((s) => s.add);
+  const setOpen = useCart((s) => s.setOpen);
+  const router = useRouter();
 
   const variant = variants[pick];
   const delta = variant?.price_delta ?? 0;
-  const sellable = hasPrice(product);
-  const price = sellable ? product.price! + delta : null;
-  const mrp = sellable && product.mrp ? product.mrp + delta : null;
+  const soldOut = !!variant?.track_stock && variant.stock <= 0;
+  const lowStock =
+    !!variant?.track_stock && variant.stock > 0 && variant.stock <= variant.low_stock_at;
+  const maxQty = variant?.track_stock && variant.stock > 0 ? Math.min(variant.stock, 99) : 99;
+  const priced = hasPrice(product);
+  const sellable = priced && !soldOut;
+  const price = priced ? product.price! + delta : null;
+  const mrp = priced && product.mrp ? product.mrp + delta : null;
   const off = mrp && price && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+  const line = () => ({
+    productId: product.id,
+    slug: product.slug,
+    name: product.name_en,
+    nameHi: product.name_hi,
+    icon: product.icon,
+    image: product.images?.[0] ?? null,
+    variantId: variant?.id ?? null,
+    variantLabel: variant?.label ?? '',
+    unitPrice: price!,
+  });
+
+  useEffect(() => {
+    trackViewItem({ id: product.slug, name: product.name_en, price: product.price });
+  }, [product.slug, product.name_en, product.price]);
 
   const onAdd = () => {
     if (!sellable) return;
-    add(
-      {
-        productId: product.id,
-        slug: product.slug,
-        name: product.name_en,
-        nameHi: product.name_hi,
-        icon: product.icon,
-        image: product.images?.[0] ?? null,
-        variantId: variant?.id ?? null,
-        variantLabel: variant?.label ?? '',
-        unitPrice: price!,
-      },
-      qty
-    );
+    add(line(), qty);
+    trackAddToCart({ id: product.slug, name: product.name_en, price, qty, variant: variant?.label });
+    flyToCart(document.querySelector<HTMLElement>('.stage'));
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
   };
 
-  const waHref = () => {
-    const line = sellable
-      ? `• ${product.name_en}${variant ? ` (${variant.label})` : ''} × ${qty} — ${rupee(price! * qty)}`
-      : `• ${product.name_en}${variant ? ` (${variant.label})` : ''} × ${qty}`;
-    const msg = sellable
-      ? `Hello Zabhri Creations 🙏\n\nI'd like to order:\n\n${line}\n\nName:\nFull address:\nPincode:`
-      : `Hello Zabhri Creations 🙏\n\nCould you share the price for:\n\n${line}\n\nName:\nCity:`;
-    return `https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(msg)}`;
+  /** Straight to checkout — the basket drawer would only be in the way here. */
+  const onBuyNow = () => {
+    if (!sellable) return;
+    add(line(), qty);
+    trackAddToCart({ id: product.slug, name: product.name_en, price, qty, variant: variant?.label });
+    setOpen(false);
+    router.push('/checkout');
   };
+
 
   return (
     <div className="mt-8">
-      {sellable ? (
+      {soldOut ? (
+        <div className="border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4">
+          <p className="font-serif text-[22px] leading-tight">Sold out</p>
+          <p className="mt-1 text-[14px] text-ink-soft">
+            This size is being made again. Send an enquiry and we&apos;ll tell you the moment it is back.
+          </p>
+        </div>
+      ) : sellable ? (
         <>
           <div className="flex items-baseline gap-3">
             <span className="font-serif text-[34px]">{rupee(price!)}</span>
@@ -70,6 +85,11 @@ export default function ProductBuy({
             )}
           </div>
           <p className="mt-1 text-[13.5px] text-ink-soft">All taxes included · shipping at checkout</p>
+          {lowStock && (
+            <p className="mt-2 text-[14px] font-semibold text-kesari">
+              Only {variant!.stock} left in this size
+            </p>
+          )}
         </>
       ) : (
         <div className="border-l-[3px] border-gold bg-gold/5 py-3 pl-4">
@@ -84,39 +104,52 @@ export default function ProductBuy({
         <div className="mt-6">
           <p className="label">Choose size</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Size">
-            {variants.map((v, i) => (
-              <button key={v.id} type="button" onClick={() => setPick(i)} aria-pressed={i === pick} className="chip">
-                {v.label}
-                {sellable && v.price_delta > 0 && (
-                  <span className="ml-1.5 text-[12px] opacity-70">+{rupee(v.price_delta)}</span>
-                )}
-              </button>
-            ))}
+            {variants.map((v, i) => {
+              const gone = v.track_stock && v.stock <= 0;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setPick(i)}
+                  aria-pressed={i === pick}
+                  className={`chip ${gone ? 'line-through opacity-50' : ''}`}
+                >
+                  {v.label}
+                  {priced && v.price_delta > 0 && (
+                    <span className="ml-1.5 text-[12px] opacity-70">+{rupee(v.price_delta)}</span>
+                  )}
+                  {gone && <span className="ml-1.5 text-[11px]">sold out</span>}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      <div className="mt-6">
+      <div className={`mt-6 ${soldOut ? 'hidden' : ''}`}>
         <p className="label">Quantity</p>
         <div className="inline-flex items-center border border-ink/20">
           <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Fewer" className="h-11 w-11 text-xl leading-none">–</button>
           <span className="w-12 text-center">{qty}</span>
-          <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label="More" className="h-11 w-11 text-xl leading-none">+</button>
+          <button type="button" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} aria-label="More" className="h-11 w-11 text-xl leading-none">+</button>
         </div>
       </div>
 
       <div className="mt-7 flex flex-wrap gap-3">
-        {sellable ? (
-          <button type="button" onClick={onAdd} className={`btn ${added ? 'btn-dark bg-mor' : 'btn-dark'}`}>
-            {added ? 'Added to basket ✓' : 'Add to basket'}
-          </button>
+        {soldOut ? (
+          <a href="#enquire" className="btn btn-fill">Tell me when it&apos;s back</a>
+        ) : sellable ? (
+          <>
+            <button type="button" onClick={onBuyNow} className="btn btn-fill">
+              Buy now
+            </button>
+            <button type="button" onClick={onAdd} className={`btn ${added ? 'btn-dark bg-mor' : 'btn-dark'}`}>
+              {added ? 'Added to basket ✓' : 'Add to basket'}
+            </button>
+          </>
         ) : (
           <a href="#enquire" className="btn btn-fill">Ask for the price</a>
         )}
-        <a href={waHref()} target="_blank" rel="noopener" className="btn btn-wa">
-          <Ornament name="i-wa" className="h-[19px] w-[19px]" />
-          {sellable ? 'Order on WhatsApp' : 'Ask on WhatsApp'}
-        </a>
       </div>
     </div>
   );

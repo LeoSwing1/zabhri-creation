@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import Ornament from '@/components/icons/Ornament';
 import ProductBuy from '@/components/ProductBuy';
 import ProductCard from '@/components/ProductCard';
-import ProductGallery from '@/components/ProductGallery';
+import ProductViewer from '@/components/ProductViewer';
 import EnquiryForm from '@/components/EnquiryForm';
 import { getProduct, getProducts, getSettings } from '@/lib/queries';
 import { rupee, hasPrice } from '@/lib/format';
@@ -34,6 +34,7 @@ export default async function ProductPage({ params }: Params) {
   if (!product) notFound();
 
   const sellable = hasPrice(product);
+  const anyStock = (product.product_variants ?? []).some((v) => !v.track_stock || v.stock > 0);
   const related = all.filter((p) => p.id !== product.id && p.category_id === product.category_id).slice(0, 4);
 
   const jsonLd = {
@@ -80,7 +81,7 @@ export default async function ProductPage({ params }: Params) {
 
           <div className="grid grid-cols-[1fr_1fr] items-start gap-[54px] max-[860px]:grid-cols-1 max-[860px]:gap-9">
             {product.images?.length ? (
-              <ProductGallery images={product.images} alt={product.name_en} tag={product.tag} featured={product.is_featured} />
+              <ProductViewer images={product.images} alt={product.name_en} tag={product.tag} />
             ) : (
               <div className="stage rounded-sm p-10">
                 <Ornament name={product.icon} className="relative h-[260px] w-[260px]" />
@@ -98,7 +99,7 @@ export default async function ProductPage({ params }: Params) {
 
               <p className="mt-6 max-w-[58ch] text-ink-soft">{product.description || product.blurb}</p>
 
-              <ProductBuy product={product} settings={settings} />
+              <ProductBuy product={product} />
 
               <dl className="mt-9 grid gap-3 border-t border-marble-lo pt-6 text-[15px]">
                 <div className="flex gap-3">
@@ -127,25 +128,32 @@ export default async function ProductPage({ params }: Params) {
         </div>
       </section>
 
-      {!sellable && (
+      {(!sellable || !anyStock) && (
         <section className="bg-paper py-[60px]">
           <div className="shell max-w-[720px]" id="enquire">
             <EnquiryForm
               productSlug={product.slug}
               productName={product.name_en}
               whatsapp={settings.whatsapp_number}
+              heading={!anyStock && sellable ? 'Tell me when it is back' : undefined}
+              intro={
+                !anyStock && sellable
+                  ? 'Leave your number and we will message you the day this is back in stock.'
+                  : undefined
+              }
             />
           </div>
         </section>
       )}
 
       {related.length > 0 && (
-        <section className="bg-marble py-[60px]">
+        <section className="bg-marble py-[90px] max-[860px]:py-14">
           <div className="shell">
-            <h2 className="mb-7 text-[clamp(24px,2.6vw,32px)]">You may also like</h2>
-            <div className="grid grid-cols-4 gap-x-[22px] gap-y-[26px] max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-3.5">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
+            <p className="eyebrow text-rani">More like this</p>
+            <h2 className="mb-10 mt-4 text-[clamp(26px,3vw,36px)]">You may also like</h2>
+            <div className="grid grid-cols-4 gap-x-8 gap-y-14 max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-x-5">
+              {related.map((p, i) => (
+                <ProductCard key={p.id} product={p} index={i} />
               ))}
             </div>
           </div>

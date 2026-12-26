@@ -185,8 +185,45 @@ export function sendEnquiryAck(e: EnquiryMail) {
   if (!e.email) return Promise.resolve(false);
   const body = `
     <p style="margin:0 0 14px">Thank you for writing to us${e.productName ? ` about the <strong>${esc(e.productName)}</strong>` : ''}.</p>
-    <p style="margin:0 0 14px">We'll come back with the rate and availability, usually the same working day. If it's urgent, message us on WhatsApp at
-      <a href="https://wa.me/919999758527" style="color:#E2601B;text-decoration:none">+91 99997 58527</a>.</p>
+    <p style="margin:0 0 14px">We'll come back with the rate and availability, usually the same working day.${
+      e.kind === 'bulk'
+        ? ` If it's urgent, message us on WhatsApp at <a href="https://wa.me/919999758527" style="color:#E2601B;text-decoration:none">+91 99997 58527</a>.`
+        : ''
+    }</p>
     <p style="margin:0;color:#4A4740;font-size:14px">Every bracelet is hand-strung in our own workshop, so we can also make a design to order.</p>`;
   return send({ to: [{ email: e.email, name: e.name }], subject: 'We have your enquiry · Zabhri Creations', html: shell('Thanks for getting in touch', body) });
+}
+
+type DispatchMail = {
+  orderNo: string;
+  customerName: string;
+  email: string | null;
+  courier: string;
+  awb: string;
+  trackingUrl: string | null;
+  city: string;
+};
+
+/** Sent when the parcel leaves — the one email customers actually open. */
+export function sendDispatchNotice(d: DispatchMail) {
+  if (!d.email) return Promise.resolve(false);
+  const body = `
+    <p style="margin:0 0 16px">Your order <strong>${esc(d.orderNo)}</strong> is on its way to ${esc(d.city)}.</p>
+    <table role="presentation" style="margin:0 0 20px">
+      <tr><td style="padding:7px 16px 7px 0;color:#4A4740;font-size:13px">Courier</td><td style="padding:7px 0;font-size:15px">${esc(d.courier)}</td></tr>
+      <tr><td style="padding:7px 16px 7px 0;color:#4A4740;font-size:13px">Tracking number</td><td style="padding:7px 0;font-size:15px;letter-spacing:.04em"><strong>${esc(d.awb)}</strong></td></tr>
+    </table>
+    ${
+      d.trackingUrl
+        ? `<a href="${esc(d.trackingUrl)}" style="display:inline-block;background:#E2601B;color:#fff;text-decoration:none;padding:13px 26px;font-size:15px;font-weight:600;letter-spacing:.04em">Track this parcel</a>`
+        : ''
+    }
+    <p style="margin:22px 0 0;font-size:14px;color:#4A4740">
+      Tracking can take a few hours to start showing movement. Anything odd, message us on WhatsApp
+      with the order number.</p>`;
+  return send({
+    to: [{ email: d.email, name: d.customerName }],
+    subject: `Order ${d.orderNo} has shipped · Zabhri Creations`,
+    html: shell('On its way', body),
+  });
 }
