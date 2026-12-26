@@ -241,10 +241,6 @@
   background: #0B0A0C;
   animation: zc-clear 0.42s ease 0.98s forwards;
 }
-html[data-splash='seen'] .zc-splash {
-  display: none;
-}
-
 /* a slow warm pool behind the mark, so the black is not flat */
 .zc-splash__sky {
   position: absolute;

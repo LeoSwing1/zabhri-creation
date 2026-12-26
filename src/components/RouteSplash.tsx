@@ -3,6 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import MiniSplash from './MiniSplash';
+import SplashVisual from './SplashVisual';
+import { SPLASH_MS } from './Splash';
 import { ROUTE_SPLASH_EVENT } from '@/lib/routeSplash';
 
 /**
@@ -28,15 +30,18 @@ export default function RouteSplash() {
   const current = useRef(pathname);
   const from = useRef<string | null>(null);
   const since = useRef(0);
+  // a move back to the home page replays the full opening animation
+  const [home, setHome] = useState(false);
 
   useEffect(() => {
     current.current = pathname;
   }, [pathname]);
 
   useEffect(() => {
-    const begin = () => {
+    const begin = (toHome = false) => {
       from.current = current.current;
       since.current = performance.now();
+      setHome(toHome);
       setBusy(true);
     };
 
@@ -64,16 +69,17 @@ export default function RouteSplash() {
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
-      begin();
+      begin(url.pathname === '/');
     };
 
     document.addEventListener('click', onClick, true);
-    window.addEventListener('popstate', begin);
-    window.addEventListener(ROUTE_SPLASH_EVENT, begin);
+    const onElsewhere = () => begin(false);
+    window.addEventListener('popstate', onElsewhere);
+    window.addEventListener(ROUTE_SPLASH_EVENT, onElsewhere);
     return () => {
       document.removeEventListener('click', onClick, true);
-      window.removeEventListener('popstate', begin);
-      window.removeEventListener(ROUTE_SPLASH_EVENT, begin);
+      window.removeEventListener('popstate', onElsewhere);
+      window.removeEventListener(ROUTE_SPLASH_EVENT, onElsewhere);
     };
   }, []);
 
@@ -82,13 +88,14 @@ export default function RouteSplash() {
     if (!busy) return;
     if (from.current !== null && pathname === from.current) return;
 
-    const left = Math.max(0, 420 - (performance.now() - since.current));
+    const floor = home ? SPLASH_MS : 420;
+    const left = Math.max(0, floor - (performance.now() - since.current));
     const t = window.setTimeout(() => {
       setBusy(false);
       from.current = null;
     }, left);
     return () => window.clearTimeout(t);
-  }, [pathname, busy]);
+  }, [pathname, busy, home]);
 
   // a navigation that never arrives must not strand the overlay
   useEffect(() => {
@@ -101,5 +108,5 @@ export default function RouteSplash() {
   }, [busy]);
 
   if (!busy) return null;
-  return <MiniSplash />;
+  return home ? <SplashVisual /> : <MiniSplash />;
 }

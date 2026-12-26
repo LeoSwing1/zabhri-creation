@@ -11,7 +11,7 @@ import Sprite from '@/components/icons/Sprite';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import CartDrawer from '@/components/CartDrawer';
-import Splash, { SplashGate } from '@/components/Splash';
+import Splash from '@/components/Splash';
 import RouteSplash from '@/components/RouteSplash';
 import Analytics from '@/components/Analytics';
 import { getSettings } from '@/lib/queries';
@@ -67,10 +67,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    // the splash gate sets data-splash on <html> before hydration
+    // browser extensions commonly add attributes to <html> before React hydrates
     <html lang="en" suppressHydrationWarning>
       <body>
-        <SplashGate />
         <Splash />
         <RouteSplash />
         <script
