@@ -41,7 +41,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
       {/* header */}
       <header className="sticky top-0 z-50 border-b border-night/10 bg-paper/95 backdrop-blur">
         <div className="shell relative flex min-h-[72px] items-center gap-6 max-[620px]:min-h-[60px] max-[620px]:gap-3">
-          <Link href="/" className="mr-auto flex items-center gap-3 text-night">
+          <Link href="/" className="mr-auto flex items-center gap-3 text-brand">
             <Image
               src="/brand/mark-180.png"
               alt=""
@@ -54,7 +54,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
               <span className="block font-serif text-[21px] leading-[1.05] tracking-[0.02em] max-[620px]:whitespace-nowrap max-[620px]:text-[18px]">
                 Zabhri Creations
               </span>
-              <span className="eyebrow mt-0.5 text-rani max-[620px]:hidden">Handmade with love</span>
+              <span className="eyebrow mt-0.5 text-brand-mark max-[620px]:hidden">Handmade with love</span>
             </span>
           </Link>
 

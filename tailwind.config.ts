@@ -14,6 +14,9 @@ const config: Config = {
       colors: {
         // Taken from the brand mark: the wordmark's maroon and the butterfly's pink.
         night: { DEFAULT: '#5E0A26', deep: '#3A0517', soft: '#8E1443' },
+        // sampled straight off the logo: the butterfly's crimson and the
+        // wordmark's maroon, so type set beside the mark matches it exactly
+        brand: { DEFAULT: '#98003E', mark: '#C80850' },
         // Warm bone, not pink. The brand colour earns its weight by being rare.
         marble: { DEFAULT: '#F1ECE4', lo: '#E2DACE' },
         paper: '#FAF7F2',
