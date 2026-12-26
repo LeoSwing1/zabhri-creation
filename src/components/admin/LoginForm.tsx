@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { startRouteSplash } from '@/lib/routeSplash';
 import { Suspense, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
@@ -22,7 +23,8 @@ function Form() {
       setBusy(false);
       return;
     }
-    router.push(next);
+    startRouteSplash();
+        router.push(next);
     router.refresh();
   }
 

@@ -3,37 +3,57 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import MiniSplash from './MiniSplash';
+import { ROUTE_SPLASH_EVENT } from '@/lib/routeSplash';
 
 /**
  * Shows the mini splash while the site moves between pages.
  *
  * Next's own loading.tsx only appears once a route actually suspends, which on
  * a mostly-static store can be never — so a click would feel like nothing had
- * happened. This listens for clicks on internal links instead, so the feedback
- * is immediate, and clears when the new path lands.
+ * happened. Three things start it instead:
  *
- * It holds for a short floor (420ms) so a fast navigation reads as a beat
- * rather than a flicker, and gives up after 8s so a failed navigation can
- * never leave the overlay stuck over the page.
+ *   1. a plain click on a same-origin link,
+ *   2. the browser's back and forward buttons,
+ *   3. startRouteSplash(), called wherever code navigates with router.push().
+ *
+ * It clears when the path React reports actually changes, holds a 420ms floor
+ * so a fast hop reads as a beat rather than a flicker, and gives up after 8s
+ * so a navigation that never arrives can never strand the overlay.
  */
 export default function RouteSplash() {
   const pathname = usePathname();
   const [busy, setBusy] = useState(false);
+
+  // the path React is currently showing, which is what "changed" is measured against
+  const current = useRef(pathname);
   const from = useRef<string | null>(null);
   const since = useRef(0);
 
   useEffect(() => {
+    current.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    const begin = () => {
+      from.current = current.current;
+      since.current = performance.now();
+      setBusy(true);
+    };
+
     const onClick = (e: MouseEvent) => {
-      // let the browser handle anything that is not a plain left click
-      if (e.defaultPrevented || e.button !== 0) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // Anything that does not navigate THIS page is left to the browser.
+      // Covering them would paint a full-screen overlay over a page that is
+      // staying put — and then hold it until the safety timer fired.
+      if (e.defaultPrevented || e.button !== 0) return;            // right/middle click
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // opens a new tab
 
       const a = (e.target as HTMLElement | null)?.closest?.('a');
       if (!a) return;
       if (a.target === '_blank' || a.hasAttribute('download')) return;
 
       const href = a.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+      if (!href) return;
+      if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
 
       let url: URL;
       try {
@@ -42,16 +62,19 @@ export default function RouteSplash() {
         return;
       }
       if (url.origin !== window.location.origin) return;
-      // same page: nothing is going to load
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
-      from.current = window.location.pathname;
-      since.current = performance.now();
-      setBusy(true);
+      begin();
     };
 
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
+    window.addEventListener('popstate', begin);
+    window.addEventListener(ROUTE_SPLASH_EVENT, begin);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('popstate', begin);
+      window.removeEventListener(ROUTE_SPLASH_EVENT, begin);
+    };
   }, []);
 
   // clear once the new path has landed, never before the floor

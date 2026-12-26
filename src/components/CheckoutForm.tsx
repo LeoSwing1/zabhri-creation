@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { startRouteSplash } from '@/lib/routeSplash';
 import { useEffect, useState } from 'react';
 import Ornament from './icons/Ornament';
 import { useCart } from '@/store/cart';
@@ -89,6 +90,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
 
       if (data.demo) {
         clear();
+        startRouteSplash();
         router.push(`/order/${data.order_no}?demo=1`);
         return;
       }
@@ -96,6 +98,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
       if (method === 'cod') {
         trackPurchase(data.order_no, data.total ?? total, analyticsItems());
         clear();
+        startRouteSplash();
         router.push(`/order/${data.order_no}`);
         return;
       }
@@ -126,7 +129,8 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           if (v.ok) {
             trackPurchase(data.order_no, data.total ?? total, analyticsItems());
             clear();
-            router.push(`/order/${data.order_no}`);
+            startRouteSplash();
+        router.push(`/order/${data.order_no}`);
           } else {
             setError('We could not verify that payment. If money was deducted, send us the order number on WhatsApp.');
             setBusy(false);

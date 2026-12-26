@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { startRouteSplash } from '@/lib/routeSplash';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
 export default function SignOut({ email }: { email: string }) {
@@ -12,7 +13,8 @@ export default function SignOut({ email }: { email: string }) {
         type="button"
         onClick={async () => {
           await supabaseBrowser().auth.signOut();
-          router.push('/admin/login');
+          startRouteSplash();
+        router.push('/admin/login');
           router.refresh();
         }}
         className="border border-white/25 px-3 py-1.5 text-white hover:border-gold hover:text-gold-lite"

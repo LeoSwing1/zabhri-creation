@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { startRouteSplash } from '@/lib/routeSplash';
 import { useCart } from '@/store/cart';
 import { rupee, hasPrice } from '@/lib/format';
 import { trackViewItem, trackAddToCart } from '@/lib/analytics';
@@ -60,7 +61,8 @@ export default function ProductBuy({ product }: { product: Product }) {
     add(line(), qty);
     trackAddToCart({ id: product.slug, name: product.name_en, price, qty, variant: variant?.label });
     setOpen(false);
-    router.push('/checkout');
+    startRouteSplash();
+        router.push('/checkout');
   };
 
 

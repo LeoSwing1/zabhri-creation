@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { startRouteSplash } from '@/lib/routeSplash';
 import Ornament from './icons/Ornament';
 import { useCart } from '@/store/cart';
 import { rupee, hasPrice } from '@/lib/format';
@@ -56,7 +57,8 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
     add(line());
     trackAddToCart({ id: product.slug, name: product.name_en, price, variant: variant?.label });
     setOpen(false);
-    router.push('/checkout');
+    startRouteSplash();
+        router.push('/checkout');
   };
 
   return (
