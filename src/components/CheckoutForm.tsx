@@ -199,7 +199,12 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
         <div className="grid gap-2.5">
           {([
             ['razorpay', 'Pay online — UPI, card, net banking', 'Secure, through Razorpay'],
-            ['cod', 'Cash on delivery', codBlocked ? `Available up to ${rupee(settings.cod_max)}` : 'Pay when it arrives'],
+            // Cash on delivery is only offered when the store has turned it on.
+            // A greyed-out option still suggests it might be available, so when
+            // it is off the row is not rendered at all.
+            ...(settings.cod_enabled
+              ? [['cod', 'Cash on delivery', codBlocked ? `Available up to ${rupee(settings.cod_max)}` : 'Pay when it arrives'] as const]
+              : []),
           ] as const).map(([val, title, sub]) => {
             const disabled = (val === 'cod' && (!settings.cod_enabled || codBlocked));
             return (

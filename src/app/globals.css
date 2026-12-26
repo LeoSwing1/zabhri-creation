@@ -227,7 +227,9 @@
 }
 
 /* =============================================================
-   Opening splash — blush ground, a bloom of pink, the mark settling in
+   Opening splash — the mark assembles in gold, the name settles in
+   silver, a sheen crosses it, and it clears. Under a second and a half,
+   because a splash is a held breath, not a wait.
    ============================================================= */
 .zc-splash {
   position: fixed;
@@ -236,100 +238,148 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  animation: zc-clear 0.5s ease 1.6s forwards;
+  background: #0B0A0C;
+  animation: zc-clear 0.42s ease 0.98s forwards;
 }
 html[data-splash='seen'] .zc-splash {
   display: none;
 }
 
+/* a slow warm pool behind the mark, so the black is not flat */
 .zc-splash__sky {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 44%, #FFFFFF 0%, #FCF2F6 45%, #F4DDE6 100%);
+  background:
+    radial-gradient(60% 46% at 50% 42%, rgba(201, 162, 75, 0.17), transparent 70%),
+    radial-gradient(90% 70% at 50% 120%, rgba(94, 10, 38, 0.30), transparent 72%);
+  animation: zc-pool 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-
-.zc-bloom {
-  position: absolute;
-  width: min(74vmin, 560px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(238, 106, 160, 0.42) 0%, rgba(200, 21, 92, 0.12) 45%, transparent 70%);
-  animation: zc-bloom 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes zc-bloom {
-  0%   { transform: scale(0.2); opacity: 0; }
-  40%  { opacity: 1; }
-  100% { transform: scale(1.1); opacity: 0.85; }
-}
-
-.zc-arc {
-  position: absolute;
-  width: min(78vmin, 580px);
-  height: auto;
-  animation: zc-arc 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes zc-arc {
-  0%   { transform: scale(0.55) rotate(-16deg); opacity: 0; }
-  45%  { opacity: 0.9; }
-  100% { transform: scale(1) rotate(0deg); opacity: 0.45; }
+@keyframes zc-pool {
+  from { opacity: 0; transform: scale(1.12); }
+  to   { opacity: 1; transform: none; }
 }
 
 .zc-lockup {
   position: relative;
-  width: min(62vmin, 360px);
-  animation: zc-settle 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.4vw, 22px);
+  width: min(340px, 66vw);
 }
-/* the wings tilt once and settle, rather than simply fading in */
-@keyframes zc-settle {
-  0%   { transform: scale(0.72) rotate(-5deg); opacity: 0; }
-  55%  { opacity: 1; }
-  78%  { transform: scale(1.04) rotate(1.5deg); }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+
+/* the butterfly, halved — each wing travels in and the two meet */
+.zc-wings {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 362 / 348;
+}
+.zc-wing {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  object-fit: contain;
+}
+.zc-wing--l {
+  left: 0;
+  transform-origin: 100% 62%;
+  animation: zc-wing-l 0.62s cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+.zc-wing--r {
+  left: 50%;
+  transform-origin: 0% 62%;
+  animation: zc-wing-r 0.62s cubic-bezier(0.18, 0.9, 0.24, 1) 0.06s both;
+}
+@keyframes zc-wing-l {
+  from { opacity: 0; transform: translateX(-38%) rotate(-16deg) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes zc-wing-r {
+  from { opacity: 0; transform: translateX(38%) rotate(16deg) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* the name, arriving once the wings have met */
+.zc-word {
+  width: 92%;
+  height: auto;
+  animation: zc-word 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+@keyframes zc-word {
+  from { opacity: 0; transform: translateY(10px); clip-path: inset(0 0 0 100%); }
+  to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0%); }
+}
+
+/* one pass of light across the finished lockup */
+.zc-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The stops are transparent WHITE, not the `transparent` keyword: that
+     keyword is transparent BLACK, and interpolating towards it greys the
+     band into a visible rectangle over a dark ground.
+     Nothing here moves — the gradient's POSITION is animated instead, so the
+     element never slides and its edges can never show as a hard cut. */
+  background-image: linear-gradient(
+    104deg,
+    rgba(255, 255, 255, 0) 46.5%,
+    rgba(255, 246, 221, 0.22) 49.2%,
+    rgba(255, 255, 255, 0.44) 50%,
+    rgba(255, 246, 221, 0.22) 50.8%,
+    rgba(255, 255, 255, 0) 53.5%
+  );
+  background-size: 320% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: zc-sheen 0.62s ease-out 0.54s both;
+}
+@keyframes zc-sheen {
+  from { opacity: 0; background-position: 118% 0; }
+  30%  { opacity: 1; }
+  80%  { opacity: 1; }
+  to   { opacity: 0; background-position: -18% 0; }
 }
 
 .zc-line {
   position: absolute;
-  bottom: calc(50% - min(31vmin, 180px) - 54px);
+  bottom: clamp(36px, 9vh, 72px);
   margin: 0;
-  font-family: var(--font-karla), system-ui, sans-serif;
-  font-size: 11.5px;
-  letter-spacing: 0.3em;
-  color: #8E1443;
-  opacity: 0;
-  animation: zc-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: rgba(226, 218, 206, 0.52);
+  animation: zc-rise 0.44s ease 0.66s both;
 }
 @keyframes zc-rise {
-  0%   { opacity: 0; transform: translateY(12px); }
-  100% { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
 }
 
 @keyframes zc-clear {
-  0%   { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.05); visibility: hidden; }
+  to { opacity: 0; visibility: hidden; }
 }
 
 /* A splash is a flourish, not a gate: anyone who asked for less motion
-   gets a plain, quick fade instead. */
+   gets the finished lockup and a quick clear. */
 @media (prefers-reduced-motion: reduce) {
   .zc-splash {
-    animation: zc-clear 0.3s ease 0.85s forwards;
+    animation: zc-clear 0.3s ease 0.7s forwards;
   }
-  .zc-bloom,
-  .zc-arc,
-  .zc-lockup,
+  .zc-splash__sky,
+  .zc-wing,
+  .zc-word,
   .zc-line {
-    animation: zc-fade 0.3s ease forwards;
-    transform: none;
-    opacity: 1;
+    animation: zc-fade 0.25s ease both;
   }
+  .zc-sheen { display: none; }
 }
 @keyframes zc-fade {
-  to { opacity: 1; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-/* =============================================================
-   Reveals — content settles in as it comes into view, once
-   ============================================================= */
 @keyframes zc-reveal {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: none; }

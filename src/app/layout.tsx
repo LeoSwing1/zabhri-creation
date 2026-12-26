@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     telephone: settings.store_phone,
     priceRange: '₹₹',
     currenciesAccepted: 'INR',
-    paymentAccepted: 'UPI, Card, Net Banking, Cash on Delivery',
+    paymentAccepted: 'UPI, Card, Net Banking',
     address: { '@type': 'PostalAddress', addressCountry: 'IN' },
   };
 

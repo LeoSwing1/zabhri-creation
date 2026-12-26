@@ -4,13 +4,14 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 /**
- * Opening splash — a blush ground, a soft bloom of pink, and the mark settling
- * into place. Light rather than dark, because the logo is pink on white and a
- * dark ground gives its edges a halo.
+ * Opening splash — the butterfly arrives in two halves that meet, the name
+ * settles in under it, one pass of light crosses the lockup, and it clears.
+ * Gold and silver on near-black, which is the brand's own black-and-gold
+ * bracelet in another form.
  *
- * Shown once per browser session. The <html data-splash="seen"> flag is set by a
- * blocking script in the head (see SplashGate), so a returning visitor never
- * sees a flicker of it before React hydrates.
+ * It is over in about 1.4s. Shown once per browser session: the
+ * <html data-splash="seen"> flag is set by a blocking script in the head
+ * (see SplashGate), so a returning visitor never sees a flicker of it.
  */
 export default function Splash() {
   const [gone, setGone] = useState(false);
@@ -24,7 +25,7 @@ export default function Splash() {
 
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const done = () => setGone(true);
-    const t = window.setTimeout(done, calm ? 1200 : 2100);
+    const t = window.setTimeout(done, calm ? 1050 : 1450);
     window.addEventListener('pointerdown', done);
     window.addEventListener('keydown', done);
     return () => {
@@ -39,24 +40,38 @@ export default function Splash() {
   return (
     <div className="zc-splash" aria-hidden="true">
       <div className="zc-splash__sky" />
-      <div className="zc-bloom" />
-
-      {/* a thin ring that opens outward, like a wing stroke */}
-      <svg className="zc-arc" viewBox="0 0 400 400" focusable="false">
-        <circle cx="200" cy="200" r="150" fill="none" stroke="#EE6AA0" strokeWidth="1.2" />
-        <circle cx="200" cy="200" r="178" fill="none" stroke="#C8155C" strokeWidth="0.8" opacity="0.5" />
-      </svg>
 
       <div className="zc-lockup">
+        <div className="zc-wings">
+          <Image
+            src="/brand/splash-wing-l.png"
+            alt=""
+            width={181}
+            height={348}
+            priority
+            className="zc-wing zc-wing--l"
+          />
+          <Image
+            src="/brand/splash-wing-r.png"
+            alt=""
+            width={181}
+            height={348}
+            priority
+            className="zc-wing zc-wing--r"
+          />
+        </div>
+
         <Image
-          src="/brand/logo-full.png"
+          src="/brand/splash-word.png"
           alt=""
-          width={591}
-          height={442}
+          width={578}
+          height={56}
           priority
-          className="h-auto w-full"
+          className="zc-word"
         />
       </div>
+
+      <span className="zc-sheen" />
 
       <p className="zc-line">HANDMADE WITH LOVE</p>
     </div>

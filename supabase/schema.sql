@@ -161,7 +161,7 @@ create table if not exists store_settings (
   id               int primary key default 1 check (id = 1),
   free_ship_above  int  not null default 999,
   ship_flat        int  not null default 79,
-  cod_enabled      boolean not null default true,
+  cod_enabled      boolean not null default false,
   cod_max          int  not null default 5000,
   whatsapp_number  text not null default '919999758527',
   store_phone      text not null default '+91 99997 58527',

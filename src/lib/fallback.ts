@@ -13,7 +13,7 @@ export const FALLBACK_SETTINGS: StoreSettings = {
   id: 1,
   free_ship_above: 999,
   ship_flat: 79,
-  cod_enabled: true,
+  cod_enabled: false,
   cod_max: 5000,
   whatsapp_number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '919999758527',
   store_phone: process.env.NEXT_PUBLIC_STORE_PHONE ?? '+91 99997 58527',
