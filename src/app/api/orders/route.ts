@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase-server';
 import { dbConfigured } from '@/lib/queries';
 import { createRazorpayOrder, razorpayReady } from '@/lib/razorpay';
 import { claimCoupon, releaseCoupon } from '@/lib/coupons';
+import { releaseStaleOrders } from '@/lib/stale';
 import { sendOrderConfirmation, sendOrderAlert } from '@/lib/email';
 
 export async function POST(req: Request) {
@@ -74,6 +75,12 @@ export async function POST(req: Request) {
   }
 
   const sb = supabaseAdmin();
+
+  // Free anything abandoned before we look at stock. The daily cron is the
+  // floor Vercel's Hobby plan allows, and a day is far too long to leave the
+  // last piece of a size locked to an order nobody paid for. Doing it here
+  // means the next person to actually want it frees it themselves.
+  await releaseStaleOrders(20).catch(() => 0);
 
   // Claim the stock before anything else. Either the whole basket is reserved
   // or nothing is, so two people cannot both take the last piece.

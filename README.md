@@ -334,9 +334,23 @@ webhook fires. Stock is claimed the moment an order is created, so without this
 the shop shows sold out while the drawer is full. It cancels orders left unpaid
 for 30 minutes and gives the stock back.
 
-`vercel.json` runs it every 15 minutes. Set `CRON_SECRET` to any long random
-string; Vercel sends it as a Bearer token and the route refuses anything else.
-Without that variable the route returns 503 rather than running unprotected.
+It runs two ways.
+
+`vercel.json` schedules it daily. **It cannot be more frequent than that on
+Vercel's Hobby plan — an expression that would fire more than once a day fails
+the whole deployment, not just the cron.** That is worth knowing because the
+failure is silent from the outside: the site simply keeps serving the last
+build that worked, and every push after it looks like it did nothing.
+
+A day is far too long to leave the last piece of a size locked to an order
+nobody paid for, so the order route also runs the sweep inline just before it
+reserves stock. That is the moment the stock matters: the next person who
+actually wants the piece frees it themselves. The cron is the floor, not the
+mechanism.
+
+Set `CRON_SECRET` to any long random string; Vercel sends it as a Bearer token
+and the route refuses anything else. Without that variable the route returns
+503 rather than running unprotected.
 
 ## Discount codes
 
