@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { startRouteSplash } from '@/lib/routeSplash';
 import { useCart } from '@/store/cart';
@@ -18,6 +18,10 @@ export default function ProductBuy({ product }: { product: Product }) {
   const setOpen = useCart((s) => s.setOpen);
   const router = useRouter();
 
+  // the real action block; the sticky bar appears once it has scrolled away
+  const actionsRef = useRef<HTMLDivElement | null>(null);
+  const [showSticky, setShowSticky] = useState(false);
+
   const variant = variants[pick];
   const delta = variant?.price_delta ?? 0;
   const soldOut = !!variant?.track_stock && variant.stock <= 0;
@@ -29,6 +33,41 @@ export default function ProductBuy({ product }: { product: Product }) {
   const price = priced ? product.price! + delta : null;
   const mrp = priced && product.mrp ? product.mrp + delta : null;
   const off = mrp && price && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+  /**
+   * On a phone the buttons sit below the photo, the thumbnails and the title,
+   * so they are a long scroll from where the customer lands. The sticky bar
+   * carries them along once the real ones are off screen.
+   *
+   * It lives inside this component on purpose: it shares the size and quantity
+   * the customer picked above. A separate component would keep its own, and
+   * the bar could add a different variant from the one on screen.
+   */
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setShowSticky(!entry.isIntersecting),
+      { rootMargin: '0px 0px -8px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  /**
+   * The bar is fixed, so without this it sits on top of the last rows of the
+   * footer and the policy links underneath can never be tapped. Reserve its
+   * height at the bottom of the page for as long as it is up.
+   */
+  useEffect(() => {
+    if (!showSticky) return;
+    if (!window.matchMedia('(max-width: 860px)').matches) return;
+    const previous = document.body.style.paddingBottom;
+    document.body.style.paddingBottom = '82px';
+    return () => {
+      document.body.style.paddingBottom = previous;
+    };
+  }, [showSticky]);
 
   const line = () => ({
     productId: product.id,
@@ -137,7 +176,7 @@ export default function ProductBuy({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className="mt-7 flex flex-wrap gap-3">
+      <div ref={actionsRef} className="mt-7 flex flex-wrap gap-3">
         {soldOut ? (
           <a href="#enquire" className="btn btn-fill">Tell me when it&apos;s back</a>
         ) : sellable ? (
@@ -152,6 +191,47 @@ export default function ProductBuy({ product }: { product: Product }) {
         ) : (
           <a href="#enquire" className="btn btn-fill">Ask for the price</a>
         )}
+      </div>
+
+      {/* phones only — on a wide screen the real buttons are already in view */}
+      <div
+        className={`zc-buybar min-[861px]:hidden ${showSticky ? 'is-up' : ''}`}
+        aria-hidden={!showSticky}
+      >
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12.5px] text-ink-soft">
+              {product.name_en}
+              {variant?.label ? ` · ${variant.label}` : ''}
+            </p>
+            {sellable ? (
+              <p className="font-serif text-[20px] leading-tight">{rupee(price! * qty)}</p>
+            ) : (
+              <p className="font-serif text-[18px] leading-tight">
+                {soldOut ? 'Sold out' : 'Price on request'}
+              </p>
+            )}
+          </div>
+
+          {soldOut || !priced ? (
+            <a href="#enquire" className="btn btn-fill shrink-0">
+              {soldOut ? 'Notify me' : 'Ask price'}
+            </a>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onAdd}
+                className={`btn shrink-0 ${added ? 'btn-dark bg-mor' : 'btn-dark'}`}
+              >
+                {added ? 'Added ✓' : 'Add'}
+              </button>
+              <button type="button" onClick={onBuyNow} className="btn btn-fill shrink-0">
+                Buy now
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

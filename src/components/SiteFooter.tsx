@@ -49,6 +49,14 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
             <li><Link href="/help" className="hover:text-gold-lite">Delivery &amp; returns</Link></li>
             <li><Link href="/bulk" className="hover:text-gold-lite">Bulk &amp; wholesale</Link></li>
           </ul>
+
+          <h4 className="mb-4 mt-7 font-serif text-[17px] tracking-[0.03em] text-white">Policies</h4>
+          <ul className="grid gap-2.5">
+            <li><Link href="/shipping" className="hover:text-gold-lite">Shipping &amp; delivery</Link></li>
+            <li><Link href="/refunds" className="hover:text-gold-lite">Returns &amp; refunds</Link></li>
+            <li><Link href="/terms" className="hover:text-gold-lite">Terms &amp; conditions</Link></li>
+            <li><Link href="/privacy" className="hover:text-gold-lite">Privacy policy</Link></li>
+          </ul>
         </div>
 
         <div>

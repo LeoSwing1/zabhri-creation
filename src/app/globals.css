@@ -583,3 +583,50 @@
 @media (prefers-reduced-motion: reduce) {
   .zc-skel-bar { animation: none; }
 }
+
+/* =============================================================
+   Sticky buy bar — phones only.
+   ============================================================= */
+.zc-buybar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  border-top: 1px solid rgba(36, 19, 24, 0.1);
+  background: rgba(250, 247, 242, 0.97);
+  backdrop-filter: blur(8px);
+  padding: 10px 16px;
+  /* clear of the iPhone home indicator */
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(105%);
+  visibility: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+}
+.zc-buybar.is-up {
+  transform: none;
+  visibility: visible;
+}
+.zc-buybar .btn {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zc-buybar { transition: none; }
+}
+
+/* long-form policy copy */
+.zc-prose h2 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 21px;
+  line-height: 1.3;
+  margin: 34px 0 10px;
+}
+.zc-prose h2:first-child { margin-top: 0; }
+.zc-prose p,
+.zc-prose li { font-size: 15.5px; line-height: 1.7; color: theme('colors.ink.soft'); }
+.zc-prose p { margin: 0 0 12px; }
+.zc-prose ul { margin: 0 0 14px; padding-left: 20px; list-style: disc; }
+.zc-prose li { margin-bottom: 6px; }
+.zc-prose a { color: theme('colors.rani.DEFAULT'); text-decoration: underline; text-underline-offset: 3px; }
+.zc-prose strong { color: theme('colors.ink.DEFAULT'); font-weight: 600; }
