@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Shot from './Shot';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Ornament from './icons/Ornament';
 
@@ -99,7 +100,7 @@ export default function ProductViewer({ images, alt, tag, spin = [] }: Props) {
           className="h-full w-full transition-transform duration-300 ease-out will-change-transform"
           style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(${lens ? 1.02 : 1})` }}
         >
-          <Image
+          <Shot
             key={src}
             src={src}
             alt={alt}

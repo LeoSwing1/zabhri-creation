@@ -23,7 +23,7 @@ function Form() {
       setBusy(false);
       return;
     }
-    startRouteSplash();
+        startRouteSplash();
         router.push(next);
     router.refresh();
   }

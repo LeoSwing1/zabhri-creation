@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import Shot from './Shot';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { startRouteSplash } from '@/lib/routeSplash';
@@ -58,7 +58,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
     trackAddToCart({ id: product.slug, name: product.name_en, price, variant: variant?.label });
     setOpen(false);
     startRouteSplash();
-        router.push('/checkout');
+    router.push('/checkout');
   };
 
   return (
@@ -75,7 +75,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           </span>
         )}
         {image ? (
-          <Image
+          <Shot
             src={image}
             alt={product.name_en}
             width={560}

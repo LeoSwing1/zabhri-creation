@@ -129,7 +129,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           if (v.ok) {
             trackPurchase(data.order_no, data.total ?? total, analyticsItems());
             clear();
-            startRouteSplash();
+        startRouteSplash();
         router.push(`/order/${data.order_no}`);
           } else {
             setError('We could not verify that payment. If money was deducted, send us the order number on WhatsApp.');

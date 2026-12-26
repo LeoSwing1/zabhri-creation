@@ -62,7 +62,7 @@ export default function ProductBuy({ product }: { product: Product }) {
     trackAddToCart({ id: product.slug, name: product.name_en, price, qty, variant: variant?.label });
     setOpen(false);
     startRouteSplash();
-        router.push('/checkout');
+    router.push('/checkout');
   };
 
 

@@ -13,7 +13,7 @@ export default function SignOut({ email }: { email: string }) {
         type="button"
         onClick={async () => {
           await supabaseBrowser().auth.signOut();
-          startRouteSplash();
+        startRouteSplash();
         router.push('/admin/login');
           router.refresh();
         }}
