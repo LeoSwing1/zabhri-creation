@@ -12,6 +12,7 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import CartDrawer from '@/components/CartDrawer';
 import Splash, { SplashGate } from '@/components/Splash';
+import RouteSplash from '@/components/RouteSplash';
 import Analytics from '@/components/Analytics';
 import { getSettings } from '@/lib/queries';
 
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <SplashGate />
         <Splash />
+        <RouteSplash />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
