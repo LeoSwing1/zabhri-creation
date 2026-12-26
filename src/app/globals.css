@@ -440,15 +440,70 @@
   50%      { opacity: 1;    transform: scale(1.06); }
 }
 
-.zc-mini__mark {
+/* the butterfly in flight: it rises and falls on the stroke, and the wings
+   fold about the body line rather than scaling in place */
+.zc-fly {
   position: relative;
-  width: clamp(68px, 9vw, 92px);
-  height: auto;
-  animation: zc-mini-mark 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 10vw, 104px);
+  animation: zc-fly-bob 0.86s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-@keyframes zc-mini-mark {
-  0%, 100% { transform: scale(0.95) rotate(-2.5deg); }
-  50%      { transform: scale(1.04) rotate(2.5deg); }
+@keyframes zc-fly-bob {
+  0%, 100% { transform: translateY(5px); }
+  48%      { transform: translateY(-6px); }
+}
+
+.zc-fly__wings {
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 362 / 348;
+  perspective: 420px;
+}
+.zc-fly__wing {
+  width: 50%;
+  height: 100%;
+  object-fit: contain;
+  backface-visibility: hidden;
+}
+/* each half turns about the body line, so the pair closes and opens */
+.zc-fly__wing--l {
+  transform-origin: 100% 50%;
+  animation: zc-flap-l 0.86s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.zc-fly__wing--r {
+  transform-origin: 0% 50%;
+  animation: zc-flap-r 0.86s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes zc-flap-l {
+  0%, 100% { transform: rotateY(-6deg); }
+  48%      { transform: rotateY(62deg); }
+}
+@keyframes zc-flap-r {
+  0%, 100% { transform: rotateY(6deg); }
+  48%      { transform: rotateY(-62deg); }
+}
+
+/* a little ground shadow that tightens as she lifts */
+.zc-fly__shadow {
+  position: absolute;
+  bottom: -14px;
+  width: 46%;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(201, 162, 75, 0.30), rgba(201, 162, 75, 0) 70%);
+  animation: zc-fly-shadow 0.86s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes zc-fly-shadow {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  48%      { opacity: 0.35; transform: scale(0.72); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zc-fly,
+  .zc-fly__wing,
+  .zc-fly__shadow { animation: none; }
 }
 
 /* a bead of light running along a hairline rail */
@@ -478,8 +533,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zc-mini__glow,
-  .zc-mini__mark { animation: none; }
+  .zc-mini__glow { animation: none; }
   .zc-mini__run  { animation-duration: 2.2s; animation-timing-function: linear; }
 }
 
