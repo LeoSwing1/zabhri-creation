@@ -295,6 +295,36 @@ shop renders underneath, so crawlers see the full content. To remove it, delete 
 
 ---
 
+## Payments that finish when nobody is watching
+
+The browser callback at `/api/razorpay/verify` only runs if the customer's tab
+survives the trip back from the bank. Two things cover what happens when it
+does not.
+
+**The webhook** at `/api/razorpay/webhook` is Razorpay's own account of the
+payment, retried until it gets a 2xx, so it is the record to trust. Set it up
+in the Razorpay dashboard under Settings → Webhooks:
+
+- URL: `https://<your-domain>/api/razorpay/webhook`
+- Events: `payment.captured` and `payment.failed`
+- Put the secret the dashboard gives you in `RAZORPAY_WEBHOOK_SECRET` — it is a
+  **different** secret from `RAZORPAY_KEY_SECRET`
+
+`payment.captured` marks the order paid and sends the confirmation and the
+workshop alert. `payment.failed` marks it failed and puts the stock back. Both
+are safe to run twice: whichever of the webhook and the browser callback gets
+there first wins, and the other finds the work already done and stops.
+
+**The sweep** at `/api/cron/release-stale` handles the quieter case — a
+checkout opened and abandoned, where no payment was ever attempted and so no
+webhook fires. Stock is claimed the moment an order is created, so without this
+the shop shows sold out while the drawer is full. It cancels orders left unpaid
+for 30 minutes and gives the stock back.
+
+`vercel.json` runs it every 15 minutes. Set `CRON_SECRET` to any long random
+string; Vercel sends it as a Bearer token and the route refuses anything else.
+Without that variable the route returns 503 rather than running unprotected.
+
 ## Still to come
 
 - **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam

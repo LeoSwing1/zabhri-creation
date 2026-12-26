@@ -73,3 +73,31 @@ export async function verifyRazorpaySignature(
     return false;
   }
 }
+
+/**
+ * Verifies a webhook delivery: HMAC-SHA256 of the raw request body, signed
+ * with the webhook secret — a different secret from the API key, and set in
+ * the Razorpay dashboard when the webhook is created.
+ *
+ * The body must be the exact bytes Razorpay sent. Parsing it to JSON and
+ * re-stringifying changes the whitespace and the signature stops matching.
+ */
+export async function verifyRazorpayWebhook(rawBody: string, signature: string): Promise<boolean> {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret || !signature) return false;
+  try {
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(rawBody));
+    return safeEqual(hex(mac), signature.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+export const razorpayWebhookReady = () => !!process.env.RAZORPAY_WEBHOOK_SECRET;
