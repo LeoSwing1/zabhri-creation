@@ -261,6 +261,19 @@ On an existing database run `supabase/migration-stock.sql` once. A fresh `schema
 A true 360 needs the product shot on a turntable, roughly 24–36 frames at even angles on a plain
 white sheet. The component is ready for them; nothing in the code needs to change.
 
+### No root loading.tsx — on purpose
+
+A `loading.tsx` at the app root looks harmless and is not. It makes Next flush
+the shell immediately, which commits a 200 before the page body runs — so a
+`notFound()` deeper in the tree renders the not-found page under a 200. Every
+missing or mistyped product URL becomes a soft 404 that search engines index as
+a real page.
+
+Route changes are already covered by `RouteSplash`, and `/shop` has its own
+Suspense boundary with `CardSkeleton`, so nothing is lost by leaving it out. A
+`loading.tsx` under `/shop` would reintroduce the same problem, because
+`/shop/[slug]` sits beneath it.
+
 ### Add-to-basket animation
 
 Adding an item flies a round token of the product photo into the header basket, which then pulses,

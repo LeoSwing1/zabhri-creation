@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { absolute } from '@/lib/site';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -15,7 +16,11 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
-  if (!p) return { title: 'Not found' };
+  // Called here rather than only in the page body: by the time the body runs,
+  // the response has started streaming and the status is already 200. A page
+  // that says "not found" while returning 200 is a soft 404, and search
+  // engines index it as a real page.
+  if (!p) notFound();
   return {
     title: hasPrice(p) ? `${p.name_en} — ${rupee(p.price!)}` : p.name_en,
     description: p.blurb,
@@ -44,7 +49,10 @@ export default async function ProductPage({ params }: Params) {
     alternateName: product.name_hi,
     description: product.description || product.blurb,
     material: product.metal ?? undefined,
-    image: product.images?.length ? product.images : undefined,
+    // crawlers resolve these on their own servers, so they have to be absolute
+    image: product.images?.length ? product.images.map(absolute) : undefined,
+    sku: product.slug,
+    url: absolute(`/shop/${product.slug}`),
     brand: { '@type': 'Brand', name: 'Zabhri Creations' },
     ...(sellable
       ? {
@@ -52,7 +60,13 @@ export default async function ProductPage({ params }: Params) {
             '@type': 'Offer',
             priceCurrency: 'INR',
             price: product.price,
-            availability: 'https://schema.org/InStock',
+            // Telling Google a sold-out piece is in stock earns a click that
+            // ends in disappointment, and a penalty for the listing.
+            availability: anyStock
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            url: absolute(`/shop/${product.slug}`),
             seller: { '@type': 'Organization', name: 'Zabhri Creations' },
           },
         }
