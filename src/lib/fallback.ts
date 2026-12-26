@@ -26,6 +26,9 @@ export const FALLBACK_CATEGORIES: Category[] = [
   { id: 'c-colour',     slug: 'colour',     name_en: 'Colour & Wood',     name_hi: 'रंगीन',            icon: 'i-bead-wood',  sort: 3 },
   { id: 'c-mala',       slug: 'mala',       name_en: 'Mala & Pendants',   name_hi: 'माला व पेंडेंट',   icon: 'i-mala-skull', sort: 4 },
   { id: 'c-sets',       slug: 'sets',       name_en: 'Couple Sets',       name_hi: 'जोड़ी',            icon: 'i-bead-pair',  sort: 5 },
+  // The second line out of the same workshop. Empty until the photos land —
+  // the shop hides a category with nothing in it, so this is safe to ship.
+  { id: 'c-decor',      slug: 'decor',      name_en: 'Devotional Décor',  name_hi: 'पूजा व सजावट',     icon: 'i-bead-wood',  sort: 6 },
 ];
 
 type Seed = {

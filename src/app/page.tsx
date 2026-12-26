@@ -2,22 +2,30 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Ornament from '@/components/icons/Ornament';
 import ProductCard from '@/components/ProductCard';
-import { getCategories, getFeatured, getSettings } from '@/lib/queries';
+import { getCategories, getFeatured, getProducts, getSettings } from '@/lib/queries';
 import { BRAND_IMAGES } from '@/lib/fallback';
 
 const TRUST = [
-  ['Hand-strung, not machine-made', 'Every bracelet is strung by hand in our own workshop, bead by bead, on strong elastic cord.'],
+  ['Made by hand, not by machine', 'Every piece is finished by hand in our own workshop — beads strung one at a time, wood worked and painted the same way.'],
   ['Made by our own team', 'A team of women we trained ourselves. No middlemen, no reselling — the people who make it are the people we pay.'],
   ['Bulk is our bread and butter', 'We supply shops, gifting companies and event organisers. Rates drop sharply with quantity.'],
   ['Gift-ready packing', 'Each piece comes in a pouch, sealed. It can be handed over the moment it arrives.'],
 ];
 
 export default async function HomePage() {
-  const [featured, categories, settings] = await Promise.all([
+  const [featured, allCategories, products, settings] = await Promise.all([
     getFeatured(4),
     getCategories(),
+    getProducts(),
     getSettings(),
   ]);
+
+  // A tile for a category with nothing in it is a dead end. The décor line is
+  // ready in the data and appears here on its own the day its photos land.
+  const stocked = new Set(
+    products.map((p) => allCategories.find((c) => c.id === p.category_id)?.slug)
+  );
+  const categories = allCategories.filter((c) => stocked.has(c.slug));
 
   const hero = featured[0]?.images?.[0] ?? BRAND_IMAGES.lifestyle[0];
 
@@ -36,20 +44,20 @@ export default async function HomePage() {
 
         <div className="shell relative z-10 grid grid-cols-[1fr_1.05fr] items-center gap-[70px] max-[860px]:grid-cols-1 max-[860px]:gap-10">
           <div>
-            <p className="eyebrow text-rani">Evil eye bracelets · since the first bead</p>
+            <p className="eyebrow text-brand-mark">Made by hand · bracelets &amp; devotional décor</p>
             <div className="mt-5 h-px w-14 bg-night/25" />
 
             <h1 className="mt-7 font-serif text-[clamp(40px,5.4vw,68px)] leading-[1.04]">
-              The bracelet
+              Made by hand,
               <br />
-              you reach for
+              one piece
               <br />
-              every day.
+              at a time.
             </h1>
 
             <p className="mt-7 max-w-[42ch] text-[17px] leading-relaxed text-ink-soft">
-              Hand-strung one at a time in our own workshop — black and gold, royal blue, pearl,
-              wood and steel. Worn for protection, bought for the way it looks.
+              Evil eye bracelets strung bead by bead, and wooden devotional pieces worked and
+              painted the same way — all of it out of our own workshop, by a team of women.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-7">
@@ -99,7 +107,7 @@ export default async function HomePage() {
             <p className="eyebrow text-rani">The collection</p>
             <h2 className="mt-4 text-[clamp(28px,3.3vw,40px)]">Find your colour</h2>
             <p className="mt-3 max-w-[48ch] text-ink-soft">
-              The same hand-strung build, five different looks.
+              The same workshop, the same hands, a different look each time.
             </p>
           </div>
           <div className="grid grid-cols-5 gap-[18px] max-[1040px]:grid-cols-3 max-[620px]:grid-cols-2">

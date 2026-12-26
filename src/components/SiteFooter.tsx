@@ -17,7 +17,7 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
           />
           <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Zabhri Creations</h4>
           <p className="mb-3.5 max-w-[38ch] leading-relaxed">
-            Hand-strung evil eye bracelets, made in our own workshop by a team of women. Retail and bulk, across India.
+            Evil eye bracelets and wooden devotional décor, made by hand in our own workshop by a team of women. Retail and bulk, across India.
           </p>
           <div className="mt-3.5 flex flex-wrap gap-2">
             {['UPI', 'CARD', 'NET BANKING', settings.cod_enabled ? 'COD' : null]

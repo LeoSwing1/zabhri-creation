@@ -12,7 +12,8 @@ insert into categories (slug, name_en, name_hi, icon, sort) values
   ('classic',    'Classic Evil Eye', 'नज़र रक्षा',      'i-bead-eye',   2),
   ('colour',     'Colour & Wood',    'रंगीन',          'i-bead-wood',  3),
   ('mala',       'Mala & Pendants',  'माला व पेंडेंट', 'i-mala-skull', 4),
-  ('sets',       'Couple Sets',      'जोड़ी',          'i-bead-pair',  5)
+  ('sets',       'Couple Sets',      'जोड़ी',          'i-bead-pair',  5),
+  ('decor',      'Devotional Décor', 'पूजा व सजावट',   'i-bead-wood',  6)
 on conflict (slug) do update
   set name_en = excluded.name_en, name_hi = excluded.name_hi,
       icon = excluded.icon, sort = excluded.sort;

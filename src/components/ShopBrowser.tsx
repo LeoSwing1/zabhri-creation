@@ -19,6 +19,13 @@ export default function ShopBrowser({ products, categories }: Props) {
     [categories]
   );
 
+  // A category with nothing in it is a dead end: the chip looks clickable and
+  // leads to an empty grid. Hide it until it has something to show.
+  const stocked = useMemo(() => {
+    const used = new Set(products.map((p) => bySlug.get(p.category_id ?? '')));
+    return categories.filter((c) => used.has(c.slug));
+  }, [categories, products, bySlug]);
+
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return products.filter((p) => {
@@ -42,7 +49,7 @@ export default function ShopBrowser({ products, categories }: Props) {
         <button type="button" onClick={() => choose('all')} aria-pressed={cat === 'all'} className="chip">
           All
         </button>
-        {categories.map((c) => (
+        {stocked.map((c) => (
           <button
             key={c.slug}
             type="button"

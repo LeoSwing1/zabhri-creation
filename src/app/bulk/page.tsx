@@ -4,9 +4,9 @@ import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import { getSettings } from '@/lib/queries';
 
 export const metadata: Metadata = {
-  title: 'Bulk and wholesale evil eye bracelets',
+  title: 'Bulk and wholesale — bracelets and devotional décor',
   description:
-    'Wholesale evil eye bracelets for shops, gifting companies, weddings and events. Custom colourways, samples in a few days, rates the same working day.',
+    'Wholesale evil eye bracelets and wooden devotional décor for shops, gifting companies, weddings and events. Custom colourways, samples in a few days, rates the same working day.',
   alternates: { canonical: '/bulk' },
 };
 

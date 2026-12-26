@@ -21,21 +21,23 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zabhricreations.com
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Zabhri Creations — Handmade Evil Eye Bracelets',
+    default: 'Zabhri Creations — Handmade Evil Eye Bracelets & Devotional Décor',
     template: '%s · Zabhri Creations',
   },
   description:
-    'Handmade evil eye bracelets — black and gold, royal blue, pearl, wood and steel. Hand-strung in our own workshop by a team of women. Retail and bulk, delivered across India.',
+    'Handmade evil eye bracelets and wooden devotional décor, made in our own workshop by a team of women. Retail and bulk, delivered across India.',
   keywords: [
     'evil eye bracelet', 'nazar bracelet', 'black gold evil eye bracelet',
     'evil eye bracelet manufacturer', 'handmade bracelets India',
     'bulk evil eye bracelets', 'nazar suraksha bracelet',
+    'devotional decor', 'wooden mandir', 'Khatu Shyam frame',
+    'puja items handmade', 'wooden pooja decor India',
   ],
   openGraph: {
     type: 'website',
     siteName: 'Zabhri Creations',
-    title: 'Zabhri Creations — Handmade Evil Eye Bracelets',
-    description: 'Hand-strung evil eye bracelets from our own workshop. Retail and bulk, across India.',
+    title: 'Zabhri Creations — Handmade Evil Eye Bracelets & Devotional Décor',
+    description: 'Evil eye bracelets and wooden devotional décor from our own workshop. Retail and bulk, across India.',
   },
   alternates: { canonical: '/' },
   icons: {
@@ -57,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     '@type': 'Store',
     name: 'Zabhri Creations',
     description:
-      'Manufacturer of handmade evil eye bracelets — black and gold, royal blue, pearl, wood and steel. Retail and bulk orders across India.',
+      'Maker of handmade evil eye bracelets and wooden devotional décor. Retail and bulk orders across India.',
     url: siteUrl,
     telephone: settings.store_phone,
     priceRange: '₹₹',
