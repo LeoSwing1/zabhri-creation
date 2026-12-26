@@ -1,4 +1,5 @@
 import { dbConfigured, getProducts, getSettings } from './queries';
+import { applyCoupon } from './coupons';
 import { shippingFor } from './format';
 import type { OrderItem } from './types';
 
@@ -8,7 +9,7 @@ export type IncomingLine = { productId: string; variantId: string | null; qty: n
  * Re-prices a cart on the server from the catalogue.
  * Prices sent by the browser are never trusted.
  */
-export async function priceCart(lines: IncomingLine[]) {
+export async function priceCart(lines: IncomingLine[], couponCode?: unknown) {
   if (!Array.isArray(lines) || lines.length === 0) {
     return { ok: false as const, error: 'Your basket is empty.' };
   }
@@ -66,9 +67,30 @@ export async function priceCart(lines: IncomingLine[]) {
   }
 
   const subtotal = items.reduce((n, i) => n + i.line_total, 0);
-  const shipping = shippingFor(subtotal, settings.free_ship_above, settings.ship_flat);
 
-  return { ok: true as const, items, reserveLines, subtotal, shipping, total: subtotal + shipping, settings };
+  // Worked out here, from the catalogue subtotal, never from anything the
+  // browser sent. The shipping threshold is judged on the subtotal BEFORE the
+  // discount, so a code cannot quietly cost the customer their free delivery.
+  let discount = 0;
+  let coupon: string | null = null;
+  let couponError: string | null = null;
+  if (couponCode) {
+    const applied = await applyCoupon(couponCode, subtotal);
+    if (applied.ok) {
+      discount = applied.discount;
+      coupon = applied.code;
+    } else {
+      couponError = applied.error;
+    }
+  }
+
+  const shipping = shippingFor(subtotal, settings.free_ship_above, settings.ship_flat);
+  const total = Math.max(0, subtotal - discount) + shipping;
+
+  return {
+    ok: true as const,
+    items, reserveLines, subtotal, shipping, discount, coupon, couponError, total, settings,
+  };
 }
 
 /** Light validation of the delivery details. */

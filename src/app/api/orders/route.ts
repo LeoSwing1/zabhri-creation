@@ -3,6 +3,7 @@ import { priceCart, validateCustomer } from '@/lib/pricing';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { dbConfigured } from '@/lib/queries';
 import { createRazorpayOrder, razorpayReady } from '@/lib/razorpay';
+import { claimCoupon, releaseCoupon } from '@/lib/coupons';
 import { sendOrderConfirmation, sendOrderAlert } from '@/lib/email';
 
 export async function POST(req: Request) {
@@ -16,8 +17,14 @@ export async function POST(req: Request) {
   const who = validateCustomer(body);
   if (!who.ok) return NextResponse.json({ error: who.error }, { status: 400 });
 
-  const priced = await priceCart((body.lines ?? []) as never);
+  const priced = await priceCart((body.lines ?? []) as never, body.coupon);
   if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
+
+  // A code that went bad between the checkout preview and this moment stops
+  // the order rather than silently charging the undiscounted total.
+  if (priced.couponError) {
+    return NextResponse.json({ error: priced.couponError }, { status: 400 });
+  }
 
   const method = body.payment_method === 'cod' ? 'cod' : 'razorpay';
   if (method === 'cod') {
@@ -49,6 +56,8 @@ export async function POST(req: Request) {
     items: priced.items,
     subtotal: priced.subtotal,
     shipping: priced.shipping,
+    discount: priced.discount,
+    coupon: priced.coupon,
     total: priced.total,
     paymentMethod: method,
   };
@@ -84,9 +93,29 @@ export async function POST(req: Request) {
       () => undefined
     );
 
+  // Take the redemption now, atomically. A limited code can run out between
+  // the customer seeing the discount and paying for it; claiming it here is
+  // the only point where that can be decided for one order and not another.
+  if (priced.coupon) {
+    const claimed = await claimCoupon(priced.coupon);
+    if (!claimed) {
+      await releaseStock();
+      return NextResponse.json(
+        { error: 'That code has just been fully used. Please remove it and try again.' },
+        { status: 409 }
+      );
+    }
+  }
+
+  // Anything that fails from here has to give back both the stock and the code.
+  const undo = async () => {
+    await releaseStock();
+    if (priced.coupon) await releaseCoupon(priced.coupon);
+  };
+
   const { data: noRow, error: noErr } = await sb.rpc('next_order_no');
   if (noErr || !noRow) {
-    await releaseStock();
+    await undo();
     return NextResponse.json({ error: 'We could not start that order. Please try again.' }, { status: 500 });
   }
   const orderNo = noRow as unknown as string;
@@ -99,7 +128,7 @@ export async function POST(req: Request) {
       notes: { order_no: orderNo, customer: who.customer.customer_name },
     });
     if (!created) {
-      await releaseStock();
+      await undo();
       return NextResponse.json({ error: 'Payment could not be started. Please try again.' }, { status: 502 });
     }
     rzpOrderId = created.id;
@@ -112,6 +141,8 @@ export async function POST(req: Request) {
       ...who.customer,
       subtotal: priced.subtotal,
       shipping: priced.shipping,
+      discount: priced.discount,
+      coupon_code: priced.coupon,
       total: priced.total,
       payment_method: method,
       payment_status: 'unpaid',
@@ -122,7 +153,7 @@ export async function POST(req: Request) {
     .single();
 
   if (orderErr || !order) {
-    await releaseStock();
+    await undo();
     return NextResponse.json({ error: 'The order could not be saved. Please try again.' }, { status: 500 });
   }
 
@@ -131,7 +162,7 @@ export async function POST(req: Request) {
     .insert(priced.items.map((i) => ({ ...i, order_id: order.id })));
   if (itemErr) {
     await sb.from('orders').delete().eq('id', order.id);
-    await releaseStock();
+    await undo();
     return NextResponse.json({ error: 'The order could not be saved. Please try again.' }, { status: 500 });
   }
 

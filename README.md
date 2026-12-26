@@ -338,6 +338,38 @@ for 30 minutes and gives the stock back.
 string; Vercel sends it as a Bearer token and the route refuses anything else.
 Without that variable the route returns 503 rather than running unprotected.
 
+## Discount codes
+
+Admin → Codes. A code is a percentage or a flat rupee amount, with an optional
+minimum order, a cap on what a percentage can be worth, a usage limit and a
+start and end time.
+
+Run `supabase/migration-coupons.sql` on an existing database; `schema.sql`
+already has it for a fresh one.
+
+Three things worth knowing about how it is wired:
+
+- **The discount is only ever calculated on the server.** The checkout asks
+  `/api/coupon`, which re-prices the whole basket from the catalogue and sends
+  back a figure. It takes no subtotal from the browser, because a made-up
+  subtotal would mint a made-up discount. The order route prices it again when
+  the order is placed, so the figure shown and the figure charged come from the
+  same code path.
+- **A limited code is claimed atomically.** Checking the count and then raising
+  it in two steps lets two orders placed in the same second both pass. The
+  `claim_coupon` function only matches a row that still has room, so the second
+  one gets nothing back and that order is stopped. Cancelling an order gives
+  the redemption back.
+- **The shipping threshold is judged before the discount**, so applying a code
+  cannot quietly cost the customer their free delivery.
+
+Codes are never listed publicly — all reads go through the service role, and a
+wrong code and an unknown code give the same message, so the box cannot be used
+to guess live codes.
+
+Two demo codes work without a database: `WELCOME10` (10% off over ₹499, capped
+at ₹150) and `NAZAR50` (₹50 off over ₹599).
+
 ## Still to come
 
 - **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam

@@ -39,6 +39,14 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
   const { lines, clear } = useCart();
   const [mounted, setMounted] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // The discount shown here is whatever the server said it was worth. The
+  // browser never computes it — /api/coupon re-prices the basket and sends
+  // the figure back, and the order route prices it again when paying.
+  const [codeInput, setCodeInput] = useState('');
+  const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeMsg, setCodeMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [method, setMethod] = useState<Method>('razorpay');
   const [form, setForm] = useState({
@@ -58,7 +66,44 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
 
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const shipping = shippingFor(subtotal, settings.free_ship_above, settings.ship_flat);
-  const total = subtotal + shipping;
+  const discount = coupon?.discount ?? 0;
+  const total = Math.max(0, subtotal - discount) + shipping;
+
+  const applyCode = async () => {
+    const code = codeInput.trim();
+    if (!code || codeBusy) return;
+    setCodeBusy(true);
+    setCodeMsg(null);
+    try {
+      const r = await fetch('/api/coupon', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          code,
+          lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty })),
+          coupon: coupon?.code ?? null,
+        }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setCoupon(null);
+        setCodeMsg(data.error ?? 'That code is not valid.');
+      } else {
+        setCoupon({ code: data.code, discount: data.discount });
+        setCodeInput('');
+        setCodeMsg(null);
+      }
+    } catch {
+      setCodeMsg('Could not check that code. Please try again.');
+    } finally {
+      setCodeBusy(false);
+    }
+  };
+
+  const dropCode = () => {
+    setCoupon(null);
+    setCodeMsg(null);
+  };
   const codBlocked = total > settings.cod_max;
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -115,7 +160,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
         order_id: data.razorpay_order_id,
         amount: data.total * 100,
         currency: 'INR',
-        name: 'Zabhir Creation',
+        name: 'Zabhri Creations',
         description: `Order ${data.order_no}`,
         prefill: { name: form.name, contact: form.phone, email: form.email || undefined },
         theme: { color: '#141B38' },
@@ -258,8 +303,55 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           ))}
         </div>
 
+        {!coupon && (
+          <div className="mt-6 border-t border-marble-lo pt-5">
+            <label className="label" htmlFor="zc-code">Discount code</label>
+            <div className="mt-2 flex gap-2">
+              <input
+                id="zc-code"
+                className="field flex-1 uppercase"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyCode();
+                  }
+                }}
+                placeholder="WELCOME10"
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <button
+                type="button"
+                onClick={applyCode}
+                disabled={codeBusy || !codeInput.trim()}
+                className="btn btn-dark shrink-0 disabled:opacity-40"
+              >
+                {codeBusy ? 'Checking…' : 'Apply'}
+              </button>
+            </div>
+            {codeMsg && <p className="mt-2 text-[13px] text-kesari">{codeMsg}</p>}
+          </div>
+        )}
+
         <dl className="mt-6 grid gap-2 border-t border-marble-lo pt-5 text-[15px]">
           <div className="flex justify-between"><dt>Items</dt><dd className="m-0">{rupee(subtotal)}</dd></div>
+          {coupon && (
+            <div className="flex justify-between text-mor">
+              <dt className="flex items-center gap-2">
+                {coupon.code}
+                <button
+                  type="button"
+                  onClick={dropCode}
+                  className="text-[12px] underline underline-offset-2 opacity-70 hover:opacity-100"
+                >
+                  remove
+                </button>
+              </dt>
+              <dd className="m-0">−{rupee(coupon.discount)}</dd>
+            </div>
+          )}
           <div className="flex justify-between">
             <dt>Shipping</dt>
             <dd className="m-0">{shipping ? rupee(shipping) : <span className="text-mor">Free</span>}</dd>

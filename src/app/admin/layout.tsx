@@ -10,6 +10,7 @@ const TABS = [
   { href: '/admin', label: 'Orders' },
   { href: '/admin/products', label: 'Products' },
   { href: '/admin/stock', label: 'Stock' },
+  { href: '/admin/coupons', label: 'Codes' },
   { href: '/admin/settings', label: 'Settings' },
 ];
 
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="border-b border-marble-lo bg-night text-white">
           <div className="shell flex min-h-[62px] flex-wrap items-center gap-6 py-2">
             <Link href="/admin" className="mr-auto font-serif text-[19px] tracking-[0.04em]">
-              Zabhir Creation <span className="text-gold">· Admin</span>
+              Zabhri Creations <span className="text-gold">· Admin</span>
             </Link>
             <nav className="flex gap-5 text-[15px]">
               {TABS.map((t) => (

@@ -29,9 +29,13 @@ export async function setOrderStatus(orderId: string, status: string): Promise<R
   const { error } = await sb.from('orders').update({ status }).eq('id', orderId);
   if (error) return { ok: false, error: 'Update failed.' };
 
-  // Putting an order back on the shelf returns its stock, once.
+  // Putting an order back on the shelf returns its stock and its discount
+  // code, once. Without the second one a limited code is spent on an order
+  // that never happened.
   if (status === 'cancelled' && before?.status !== 'cancelled') {
     await releaseOrderStock(sb, orderId);
+    const { data: o } = await sb.from('orders').select('coupon_code').eq('id', orderId).single();
+    if (o?.coupon_code) await sb.rpc('release_coupon', { p_code: o.coupon_code });
   }
   revalidatePath('/admin');
   revalidatePath(`/admin/orders/${orderId}`);
@@ -294,5 +298,78 @@ export async function adjustStock(variantId: string, delta: number): Promise<Res
 
   revalidatePath('/admin/stock');
   revalidatePath('/shop');
+  return { ok: true };
+}
+
+
+/* ---------------------------------------------------------------
+   Discount codes
+   --------------------------------------------------------------- */
+
+export async function saveCoupon(form: FormData): Promise<Result> {
+  const sb = await asAdmin();
+  if (!sb) return DENIED;
+
+  const code = String(form.get('code') ?? '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+    return { ok: false, error: 'Code 3-32 characters ka ho — sirf A-Z, 0-9, - aur _.' };
+  }
+
+  const kind = form.get('kind') === 'flat' ? 'flat' : 'percent';
+  const num = (k: string) => {
+    const v = form.get(k);
+    if (v === null || String(v).trim() === '') return null;
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const value = num('value');
+  if (value === null || value < 1) return { ok: false, error: 'Value daalein.' };
+  if (kind === 'percent' && value > 90) {
+    return { ok: false, error: 'Percent 90 se zyada nahi — iske baad order lagbhag muft ho jata hai.' };
+  }
+
+  const when = (k: string) => {
+    const v = String(form.get(k) ?? '').trim();
+    return v ? new Date(v).toISOString() : null;
+  };
+
+  const { error } = await sb.from('coupons').upsert(
+    {
+      code,
+      kind,
+      value,
+      min_order: num('min_order') ?? 0,
+      max_discount: kind === 'percent' ? num('max_discount') : null,
+      usage_limit: num('usage_limit'),
+      starts_at: when('starts_at'),
+      expires_at: when('expires_at'),
+      active: form.get('active') === 'on',
+    },
+    { onConflict: 'code' }
+  );
+  if (error) return { ok: false, error: 'Save nahi hua.' };
+
+  revalidatePath('/admin/coupons');
+  return { ok: true };
+}
+
+export async function setCouponActive(code: string, active: boolean): Promise<Result> {
+  const sb = await asAdmin();
+  if (!sb) return DENIED;
+  const { error } = await sb.from('coupons').update({ active }).eq('code', code);
+  if (error) return { ok: false, error: 'Update nahi hua.' };
+  revalidatePath('/admin/coupons');
+  return { ok: true };
+}
+
+export async function deleteCoupon(code: string): Promise<Result> {
+  const sb = await asAdmin();
+  if (!sb) return DENIED;
+  // Orders keep the code as plain text, so deleting one never disturbs a
+  // past order's record of what was applied.
+  const { error } = await sb.from('coupons').delete().eq('code', code);
+  if (error) return { ok: false, error: 'Delete nahi hua.' };
+  revalidatePath('/admin/coupons');
   return { ok: true };
 }
