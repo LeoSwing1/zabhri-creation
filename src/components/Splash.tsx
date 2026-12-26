@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import SplashVisual from './SplashVisual';
 
 /** How long the opening animation runs before the store is revealed. */
-export const SPLASH_MS = 1450;
-export const SPLASH_MS_CALM = 1050;
+export const SPLASH_MS = 2340;
+export const SPLASH_MS_CALM = 1200;
 
 /**
  * Plays the opening animation on every page load, refresh included.
