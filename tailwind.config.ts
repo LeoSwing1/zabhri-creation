@@ -4,6 +4,13 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Tailwind's default opacity scale only has multiples of 5, and a class
+      // like bg-ink/92 outside it emits NOTHING — no error, no warning, just a
+      // transparent element. That cost us a modal with an invisible backdrop.
+      // Generating every step means any value works.
+      opacity: Object.fromEntries(
+        Array.from({ length: 101 }, (_, i) => [String(i), String(i / 100)])
+      ),
       colors: {
         // Taken from the brand mark: the wordmark's maroon and the butterfly's pink.
         night: { DEFAULT: '#5E0A26', deep: '#3A0517', soft: '#8E1443' },

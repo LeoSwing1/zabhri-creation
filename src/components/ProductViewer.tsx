@@ -56,11 +56,16 @@ export default function ProductViewer({ images, alt, tag, spin = [] }: Props) {
     dragging.current = null;
   };
 
+  const close = useCallback(() => {
+    setLightbox(false);
+    setZoomed(false);
+  }, []);
+
   /* ---------- lightbox keys ---------- */
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setLightbox(false); setZoomed(false); }
+      if (e.key === 'Escape') close();
       if (e.key === 'ArrowRight') setActive((i) => (i + 1) % images.length);
       if (e.key === 'ArrowLeft') setActive((i) => (i - 1 + images.length) % images.length);
     };
@@ -70,7 +75,7 @@ export default function ProductViewer({ images, alt, tag, spin = [] }: Props) {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [lightbox, images.length]);
+  }, [lightbox, images.length, close]);
 
   return (
     <div>
@@ -186,28 +191,39 @@ export default function ProductViewer({ images, alt, tag, spin = [] }: Props) {
           <div className="flex items-center justify-between px-6 py-4 text-white">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">
               {alt} · {active + 1}/{images.length}
+              <span className="ml-3 font-normal normal-case tracking-normal text-white/55 max-[620px]:hidden">
+                Click the photo to zoom · click away or press Esc to close
+              </span>
             </span>
             <button
               type="button"
-              onClick={() => { setLightbox(false); setZoomed(false); }}
+              onClick={close}
               aria-label="Close"
-              className="grid h-10 w-10 place-items-center border border-white/30 hover:border-white"
+              className="flex items-center gap-2 border border-white/45 bg-white/10 py-2.5 pl-3.5 pr-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-white hover:bg-white/20"
             >
-              <Ornament name="i-close" className="h-5 w-5" />
+              <Ornament name="i-close" className="h-4 w-4" />
+              Close
             </button>
           </div>
 
+          {/* Clicking away from the photo closes — that is what people try
+              first, and when it did nothing the viewer felt stuck. Zoom is on
+              the photo itself, so the two cannot be confused. */}
           <div
-            className={`flex flex-1 items-center justify-center overflow-auto p-4 ${zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
-            onClick={() => setZoomed((z) => !z)}
+            className="flex flex-1 items-center justify-center overflow-auto p-4"
+            onClick={close}
           >
             <Image
               src={images[active]}
               alt={alt}
               width={1400}
               height={1400}
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoomed((z) => !z);
+              }}
               className={`bg-white transition-transform duration-300 ${
-                zoomed ? 'max-w-none scale-[2]' : 'max-h-[72vh] w-auto'
+                zoomed ? 'max-w-none scale-[2] cursor-zoom-out' : 'max-h-[72vh] w-auto cursor-zoom-in'
               }`}
             />
           </div>
