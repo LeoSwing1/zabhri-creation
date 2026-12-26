@@ -19,7 +19,7 @@ export default function SplashVisual() {
 
           <div className="zc-ring__core">
             <Image
-              src="/brand/splash-wing-l.png"
+              src="/brand/wing-l.png"
               alt=""
               width={181}
               height={348}
@@ -27,7 +27,7 @@ export default function SplashVisual() {
               className="zc-wing zc-wing--l"
             />
             <Image
-              src="/brand/splash-wing-r.png"
+              src="/brand/wing-r.png"
               alt=""
               width={181}
               height={348}
@@ -38,10 +38,10 @@ export default function SplashVisual() {
         </div>
 
         <Image
-          src="/brand/splash-word.png"
+          src="/brand/wordmark.png"
           alt=""
-          width={578}
-          height={56}
+          width={579}
+          height={79}
           priority
           className="zc-word"
         />

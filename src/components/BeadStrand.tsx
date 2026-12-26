@@ -133,7 +133,7 @@ export default function BeadStrand() {
               className="zc-spark"
               style={{ animationDelay: `${s.d}s` }}
               d="M0,-13 Q1.6,-1.6 13,0 Q1.6,1.6 0,13 Q-1.6,1.6 -13,0 Q-1.6,-1.6 0,-13 Z"
-              fill="#FFF6DD"
+              fill="#C8A24B"
             />
           </g>
         ))}

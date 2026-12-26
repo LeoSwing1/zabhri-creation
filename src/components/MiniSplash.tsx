@@ -18,18 +18,18 @@ export default function MiniSplash({ label = 'Loading' }: { label?: string }) {
       <span className="zc-fly" aria-hidden="true">
         <span className="zc-fly__wings">
           <Image
-            src="/brand/splash-wing-l.png"
+            src="/brand/wing-l.png"
             alt=""
             width={181}
-            height={348}
+            height={349}
             priority
             className="zc-fly__wing zc-fly__wing--l"
           />
           <Image
-            src="/brand/splash-wing-r.png"
+            src="/brand/wing-r.png"
             alt=""
             width={181}
-            height={348}
+            height={349}
             priority
             className="zc-fly__wing zc-fly__wing--r"
           />
