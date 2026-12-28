@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase-server';
 import { slugify } from '@/lib/format';
 import { shipOrder, shiprocketReady } from '@/lib/shiprocket';
+import { sendDispatchWhatsApp } from '@/lib/whatsapp';
 import { trackingLink } from '@/lib/couriers';
 import { sendDispatchNotice } from '@/lib/email';
 
@@ -187,7 +188,7 @@ export async function setDispatch(orderId: string, form: FormData): Promise<Resu
       status: 'shipped',
     })
     .eq('id', orderId)
-    .select('order_no, customer_name, email, city')
+    .select('order_no, customer_name, email, city, phone, wa_optin')
     .single();
 
   if (error || !order) return { ok: false, error: 'Dispatch could not be saved.' };
@@ -201,6 +202,17 @@ export async function setDispatch(orderId: string, form: FormData): Promise<Resu
     trackingUrl: tracking_url,
     city: order.city,
   }).catch(() => false);
+
+  if (order.wa_optin && tracking_url) {
+    await sendDispatchWhatsApp({
+      phone: order.phone,
+      customerName: order.customer_name,
+      orderNo: order.order_no,
+      courier,
+      awb,
+      trackingUrl: tracking_url,
+    }).catch(() => false);
+  }
 
   revalidatePath('/admin');
   revalidatePath(`/admin/orders/${orderId}`);
@@ -443,6 +455,17 @@ export async function dispatchViaShiprocket(orderId: string): Promise<Result> {
     trackingUrl: tracking_url,
     city: order.city,
   }).catch(() => false);
+
+  if (order.wa_optin && tracking_url) {
+    await sendDispatchWhatsApp({
+      phone: order.phone,
+      customerName: order.customer_name,
+      orderNo: order.order_no,
+      courier: shipped.courier,
+      awb: shipped.awb,
+      trackingUrl: tracking_url,
+    }).catch(() => false);
+  }
 
   revalidatePath('/admin');
   revalidatePath(`/admin/orders/${orderId}`);

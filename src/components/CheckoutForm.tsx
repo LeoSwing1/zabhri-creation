@@ -58,7 +58,8 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
   const [error, setError] = useState<string | null>(null);
   const [method, setMethod] = useState<Method>('razorpay');
   const [form, setForm] = useState({
-    name: '', phone: '', email: '', address: '', city: '', state: 'Rajasthan', pincode: '', notes: '',
+    name: '', phone: '', email: '', address: '', city: '', state: 'Uttar Pradesh', pincode: '', notes: '',
+    wa: true,
   });
 
   useEffect(() => setMounted(true), []);
@@ -139,6 +140,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           code,
           lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty, personalisation: l.personalisation ?? null })),
           coupon: coupon?.code ?? null,
+          wa: form.wa,
         }),
       });
       const data = await r.json();
@@ -347,6 +349,23 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
             <textarea className="field min-h-[86px]" value={form.address} onChange={set('address')} required autoComplete="street-address" />
           </label>
         </div>
+
+        {/* WhatsApp needs the customer's own agreement, so this is a real
+            checkbox they can see and clear — not an assumption made for them. */}
+        <label className="mt-5 flex items-start gap-2.5 text-[15.5px] leading-relaxed">
+          <input
+            type="checkbox"
+            checked={form.wa}
+            onChange={(e) => setForm((f) => ({ ...f, wa: e.target.checked }))}
+            className="mt-1 accent-[#98003E]"
+          />
+          <span>
+            Order updates mujhe WhatsApp par bhejein
+            <span className="block text-[14px] text-ink-soft">
+              Confirmation aur dispatch ki tracking — bas itna, koi promotion nahi.
+            </span>
+          </span>
+        </label>
 
         {/* Everything below is optional, so it starts out of the way.
             A shorter form is a form more people finish. */}

@@ -92,6 +92,8 @@ create table if not exists orders (
   tracking_url        text,
   dispatched_at       timestamptz,
   delivered_at        timestamptz,
+  -- did the customer agree to order updates on WhatsApp
+  wa_optin            boolean not null default false,
   coupon_code         text,
   discount            int not null default 0,
   created_at          timestamptz not null default now()

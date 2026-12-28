@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-server';
 import { dbConfigured } from '@/lib/queries';
 import { verifyRazorpaySignature } from '@/lib/razorpay';
 import { sendOrderConfirmation, sendOrderAlert } from '@/lib/email';
+import { sendOrderWhatsApp } from '@/lib/whatsapp';
 
 export async function POST(req: Request) {
   let body: Record<string, string>;
@@ -59,7 +60,18 @@ export async function POST(req: Request) {
       total: order.total,
       paymentMethod: order.payment_method,
     };
-    await Promise.allSettled([sendOrderConfirmation(mail), sendOrderAlert(mail)]);
+    await Promise.allSettled([
+      sendOrderConfirmation(mail),
+      sendOrderAlert(mail),
+      order.wa_optin
+        ? sendOrderWhatsApp({
+            phone: order.phone,
+            customerName: order.customer_name,
+            orderNo: order.order_no,
+            total: order.total,
+          })
+        : Promise.resolve(false),
+    ]);
   }
 
   return NextResponse.json({ ok: true });

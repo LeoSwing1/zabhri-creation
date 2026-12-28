@@ -5,6 +5,7 @@ import { dbConfigured } from '@/lib/queries';
 import { createRazorpayOrder, razorpayReady } from '@/lib/razorpay';
 import { claimCoupon, releaseCoupon } from '@/lib/coupons';
 import { releaseStaleOrders } from '@/lib/stale';
+import { sendOrderWhatsApp } from '@/lib/whatsapp';
 import { sendOrderConfirmation, sendOrderAlert } from '@/lib/email';
 
 export async function POST(req: Request) {
@@ -151,6 +152,7 @@ export async function POST(req: Request) {
       discount: priced.discount,
       coupon_code: priced.coupon,
       total: priced.total,
+      wa_optin: body.wa === true,
       payment_method: method,
       payment_status: 'unpaid',
       razorpay_order_id: rzpOrderId,
@@ -176,7 +178,19 @@ export async function POST(req: Request) {
   // COD is confirmed here; card and UPI are confirmed after the payment verifies.
   if (method === 'cod') {
     const mail = { ...mailPayload, orderNo: order.order_no };
-    await Promise.allSettled([sendOrderConfirmation(mail), sendOrderAlert(mail)]);
+    await Promise.allSettled([
+      sendOrderConfirmation(mail),
+      sendOrderAlert(mail),
+      // only if they asked for it at checkout
+      body.wa === true
+        ? sendOrderWhatsApp({
+            phone: who.customer.phone,
+            customerName: who.customer.customer_name,
+            orderNo: order.order_no,
+            total: priced.total,
+          })
+        : Promise.resolve(false),
+    ]);
   }
 
   return NextResponse.json({

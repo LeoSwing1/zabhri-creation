@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-server';
 import { dbConfigured } from '@/lib/queries';
 import { verifyRazorpayWebhook } from '@/lib/razorpay';
 import { sendOrderConfirmation, sendOrderAlert } from '@/lib/email';
+import { sendOrderWhatsApp } from '@/lib/whatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -78,6 +79,14 @@ export async function POST(req: Request) {
     await Promise.allSettled([
       sendOrderConfirmation(order),
       sendOrderAlert(order),
+      order.wa_optin
+        ? sendOrderWhatsApp({
+            phone: order.phone,
+            customerName: order.customer_name,
+            orderNo: order.order_no,
+            total: order.total,
+          })
+        : Promise.resolve(false),
     ]);
     return NextResponse.json({ ok: true });
   }

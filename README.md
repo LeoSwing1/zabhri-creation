@@ -450,6 +450,26 @@ lies about price gets the whole account warned. Availability follows real
 stock, and `identifier_exists: no` is set because handmade pieces carry no
 barcode — Google expects that stated rather than left blank.
 
+## WhatsApp order updates
+
+Through Brevo, which already sends the email — so no new vendor, no second
+bill and no second API key. It needs a WhatsApp Business number connected in
+the Brevo panel and two approved templates, whose IDs go in
+`BREVO_WA_TEMPLATE_ORDER` and `BREVO_WA_TEMPLATE_DISPATCH`.
+
+WhatsApp requires the customer's own consent, so the checkout has a real
+checkbox they can see and clear, and the answer is stored per order in
+`wa_optin`. Nothing is sent to anyone who cleared it. Run
+`supabase/migration-whatsapp.sql` on an existing database.
+
+Confirmation goes out from all three places an order can be confirmed — cash
+on delivery, the browser callback, and the webhook for when the tab closed —
+so a customer gets it once however their payment completed. Dispatch goes out
+from both the hand-typed and the Shiprocket route.
+
+Like email, it is best-effort: a WhatsApp failure never fails an order that
+has already been paid for.
+
 ## Still to come
 
 - **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam
