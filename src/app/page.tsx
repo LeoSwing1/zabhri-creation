@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Ornament from '@/components/icons/Ornament';
 import ProductCard from '@/components/ProductCard';
+import PixelButterfly from '@/components/PixelButterfly';
 import { getCategories, getFeatured, getProducts, getSettings } from '@/lib/queries';
 import { BRAND_IMAGES } from '@/lib/fallback';
 
@@ -36,13 +37,19 @@ export default async function HomePage() {
     <>
       {/* ---------------- hero ---------------- */}
       <section className="relative overflow-hidden bg-paper pb-[110px] pt-[86px] max-[860px]:pb-16 max-[860px]:pt-12">
-        <Image
-          src="/brand/mark.png"
-          alt=""
-          width={512}
-          height={512}
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-[7%] top-[6%] w-[46%] max-w-[560px] opacity-[0.045] max-[860px]:hidden"
+        {/* Replaces the flat watermark that used to sit here: the same mark,
+            but gathering out of drifting pixels and scattering again. Texture
+            behind the words, not something to look at. */}
+        {/* Replaces the flat watermark that used to sit here. There is no gap in
+            this hero wide enough for a legible butterfly, so it stays what the
+            watermark was — texture behind the words — and earns its place
+            through movement rather than contrast. Texture that makes a headline
+            harder to read has stopped being texture. */}
+        <PixelButterfly
+          className="opacity-[0.38] max-[860px]:opacity-[0.22]"
+          cx={0.31}
+          cy={0.5}
+          scale={0.78}
         />
 
         <div className="shell relative z-10 grid grid-cols-[1fr_1.05fr] items-center gap-[70px] max-[860px]:grid-cols-1 max-[860px]:gap-10">
