@@ -42,6 +42,9 @@ type Seed = {
  * Replace them with the client's real rates in Admin → Products; the database
  * seed deliberately leaves price null so a live store never inherits these.
  */
+// Pieces the workshop will string to order with a name on them.
+const PERSONALISE = new Set(['black-gold-evil-eye', 'couple-evil-eye-set', 'skull-mala-tassel']);
+
 const DEMO_PRICE: Record<string, [number, number]> = {
   'black-gold-evil-eye': [499, 899],
   'gold-accent-evil-eye': [649, 1099],
@@ -136,6 +139,7 @@ export const FALLBACK_PRODUCTS: Product[] = SEED.map((s, i) => {
     icon: s.icon,
     images: s.images,
     metal: s.material,
+    personalisable: PERSONALISE.has(s.slug),
     is_featured: !!s.featured,
     is_active: true,
     sort: i + 1,

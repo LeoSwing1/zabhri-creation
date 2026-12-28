@@ -47,6 +47,14 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
   const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
   const [codeBusy, setCodeBusy] = useState(false);
   const [codeMsg, setCodeMsg] = useState<string | null>(null);
+
+  // Pincode decides city and state, so the customer types one field instead
+  // of three. Both stay editable: the lookup is a convenience, and if it is
+  // down or wrong the form works exactly as it did before.
+  const [pinBusy, setPinBusy] = useState(false);
+  const [pinMsg, setPinMsg] = useState<string | null>(null);
+  const [areas, setAreas] = useState<string[]>([]);
+  const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [method, setMethod] = useState<Method>('razorpay');
   const [form, setForm] = useState({
@@ -69,6 +77,55 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
   const discount = coupon?.discount ?? 0;
   const total = Math.max(0, subtotal - discount) + shipping;
 
+  const fillFrom = async (query: string) => {
+    setPinBusy(true);
+    setPinMsg(null);
+    try {
+      const r = await fetch(`/api/pincode?${query}`);
+      const d = await r.json();
+      if (!r.ok) {
+        setAreas([]);
+        setPinMsg(d.error ?? 'Could not find that pincode.');
+        return;
+      }
+      setForm((f) => ({ ...f, pincode: d.pincode, city: d.city || f.city, state: d.state || f.state }));
+      setAreas(d.areas ?? []);
+      setPinMsg(null);
+    } catch {
+      setPinMsg('Could not check that right now — please fill it in yourself.');
+    } finally {
+      setPinBusy(false);
+    }
+  };
+
+  const onPincode = (value: string) => {
+    const pin = value.replace(/\D/g, '').slice(0, 6);
+    setForm((f) => ({ ...f, pincode: pin }));
+    if (pin.length === 6) fillFrom(`pin=${pin}`);
+    else {
+      setAreas([]);
+      setPinMsg(null);
+    }
+  };
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setPinMsg('This browser cannot share a location.');
+      return;
+    }
+    setPinBusy(true);
+    setPinMsg('Finding you…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => fillFrom(`lat=${pos.coords.latitude.toFixed(5)}&lon=${pos.coords.longitude.toFixed(5)}`),
+      () => {
+        setPinBusy(false);
+        // Denied is a choice, not a fault — say what to do instead.
+        setPinMsg('No location shared. Please type your pincode.');
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  };
+
   const applyCode = async () => {
     const code = codeInput.trim();
     if (!code || codeBusy) return;
@@ -80,7 +137,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           code,
-          lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty })),
+          lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty, personalisation: l.personalisation ?? null })),
           coupon: coupon?.code ?? null,
         }),
       });
@@ -122,7 +179,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
         body: JSON.stringify({
           ...form,
           payment_method: method,
-          lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty })),
+          lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, qty: l.qty, personalisation: l.personalisation ?? null })),
         }),
       });
       const data = await res.json();
@@ -212,37 +269,107 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
             <span className="label">Full name</span>
             <input className="field" value={form.name} onChange={set('name')} required autoComplete="name" />
           </label>
+
           <label>
             <span className="label">Mobile number</span>
             <input className="field" value={form.phone} onChange={set('phone')} required inputMode="numeric" autoComplete="tel" placeholder="10 digit" />
           </label>
+
           <label>
-            <span className="label">Email <span className="text-ink-soft/70">(optional)</span></span>
-            <input className="field" type="email" value={form.email} onChange={set('email')} autoComplete="email" />
+            <span className="label">Pincode</span>
+            <div className="flex gap-2">
+              <input
+                className="field flex-1"
+                value={form.pincode}
+                onChange={(e) => onPincode(e.target.value)}
+                required
+                inputMode="numeric"
+                autoComplete="postal-code"
+                placeholder="6 digit"
+              />
+              <button
+                type="button"
+                onClick={useMyLocation}
+                disabled={pinBusy}
+                className="btn btn-dark shrink-0 whitespace-nowrap px-3 disabled:opacity-40"
+                title="Use my location"
+              >
+                {pinBusy ? '\u2026' : 'Locate'}
+              </button>
+            </div>
           </label>
-          <label className="col-span-2 max-[620px]:col-span-1">
-            <span className="label">House number, street, area</span>
-            <textarea className="field min-h-[86px]" value={form.address} onChange={set('address')} required autoComplete="street-address" />
-          </label>
+
+          {/* City and state come from the pincode. Left editable on purpose:
+              the lookup is a convenience, not a gate. */}
           <label>
             <span className="label">City</span>
             <input className="field" value={form.city} onChange={set('city')} required autoComplete="address-level2" />
           </label>
+
           <label>
             <span className="label">State</span>
             <select className="field" value={form.state} onChange={set('state')} required autoComplete="address-level1">
-              {STATES.map((s) => <option key={s}>{s}</option>)}
+              {STATES.map((st) => <option key={st}>{st}</option>)}
             </select>
           </label>
-          <label>
-            <span className="label">Pincode</span>
-            <input className="field" value={form.pincode} onChange={set('pincode')} required inputMode="numeric" autoComplete="postal-code" />
-          </label>
+
+          {pinMsg && (
+            <p className="col-span-2 -mt-1 text-[14px] text-kesari max-[620px]:col-span-1">{pinMsg}</p>
+          )}
+
+          {areas.length > 1 && (
+            <div className="col-span-2 -mt-1 max-[620px]:col-span-1">
+              <span className="label">Your locality</span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {areas.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        address: f.address.includes(a)
+                          ? f.address
+                          : `${f.address ? f.address.trim() + ', ' : ''}${a}`,
+                      }))
+                    }
+                    className="chip"
+                  >
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <label className="col-span-2 max-[620px]:col-span-1">
-            <span className="label">Anything we should know? <span className="text-ink-soft/70">(size, gift note, delivery date)</span></span>
-            <textarea className="field min-h-[70px]" value={form.notes} onChange={set('notes')} />
+            <span className="label">House number, street, area</span>
+            <textarea className="field min-h-[86px]" value={form.address} onChange={set('address')} required autoComplete="street-address" />
           </label>
         </div>
+
+        {/* Everything below is optional, so it starts out of the way.
+            A shorter form is a form more people finish. */}
+        <button
+          type="button"
+          onClick={() => setShowMore((v) => !v)}
+          className="mt-5 text-[15px] text-ink-soft underline underline-offset-4 hover:text-brand"
+        >
+          {showMore ? 'Hide' : 'Add email or a note'}
+        </button>
+
+        {showMore && (
+          <div className="mt-4 grid grid-cols-2 gap-4 max-[620px]:grid-cols-1">
+            <label className="col-span-2 max-[620px]:col-span-1">
+              <span className="label">Email <span className="text-ink-soft/70">(for the order confirmation)</span></span>
+              <input className="field" type="email" value={form.email} onChange={set('email')} autoComplete="email" />
+            </label>
+            <label className="col-span-2 max-[620px]:col-span-1">
+              <span className="label">Anything we should know? <span className="text-ink-soft/70">(size, gift note, delivery date)</span></span>
+              <textarea className="field min-h-[70px]" value={form.notes} onChange={set('notes')} />
+            </label>
+          </div>
+        )}
 
         <h2 className="mb-4 mt-9 text-[22px]">Payment</h2>
         <div className="grid gap-2.5">

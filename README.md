@@ -384,6 +384,37 @@ to guess live codes.
 Two demo codes work without a database: `WELCOME10` (10% off over ₹499, capped
 at ₹150) and `NAZAR50` (₹50 off over ₹599).
 
+## Personalised ornaments
+
+Tick **Can be personalised** on a product in Admin → Products and the product
+page grows a short form: name or initials (required), colour, occasion and a
+gift note. What the customer types rides along with the order item, so it
+appears on the order in admin, next to the piece it belongs to, and in the
+email that reaches the workshop.
+
+Run `supabase/migration-personalise.sql` on an existing database.
+
+The field list and its limits live in `src/lib/personalise.ts`, used by both
+the form and the server, so the two cannot drift. The server sanitises again on
+arrival — a browser can send anything, and a 10,000-character "gift note" would
+land in an email and on a worksheet.
+
+Two personalisations of the same product stay separate basket lines. One
+bracelet engraved "Aarav" and another engraved "Diya" are the same product in
+the same size, but merging them would lose one of the two names.
+
+## Checkout address lookup
+
+The customer types a pincode and the city and state fill themselves, from India
+Post's own free service, proxied through `/api/pincode` so the cache is shared
+and Nominatim gets the identifying User-Agent its policy asks for. **Locate**
+asks the browser for a position and works back to the pincode.
+
+Both fields stay editable and nothing is blocked on the lookup: if the service
+is down or the pincode is unusual, the customer types the city and state as
+they always could. Email and the order note start collapsed — a shorter form is
+a form more people finish.
+
 ## Still to come
 
 - **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam

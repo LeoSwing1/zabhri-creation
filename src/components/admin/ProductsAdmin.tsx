@@ -123,6 +123,11 @@ export default function ProductsAdmin({
                 <input type="checkbox" name="is_featured" defaultChecked={p?.is_featured ?? false} className="accent-[#141B38]" />
                 Feature on the home page
               </label>
+              <label className="flex items-center gap-2 text-[16px]">
+                <input type="checkbox" name="personalisable" defaultChecked={p?.personalisable ?? false} className="accent-[#98003E]" />
+                Can be personalised
+                <span className="text-[14px] text-ink-soft">— name, colour, occasion, gift note</span>
+              </label>
             </div>
           </div>
 

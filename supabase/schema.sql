@@ -106,9 +106,14 @@ create table if not exists order_items (
   variant_label text not null default '',
   unit_price    int not null,
   qty           int not null,
-  line_total    int not null
+  line_total    int not null,
+  -- what the customer asked to have personalised on this piece
+  personalisation jsonb
 );
 create index if not exists order_items_order_idx on order_items(order_id);
+
+-- products that can be personalised (see migration-personalise.sql)
+alter table products add column if not exists personalisable boolean not null default false;
 
 -- order number: ZC-YYMMDD-XXXX
 create sequence if not exists order_seq start 1001;

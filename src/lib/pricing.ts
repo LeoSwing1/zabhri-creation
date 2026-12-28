@@ -1,9 +1,15 @@
 import { dbConfigured, getProducts, getSettings } from './queries';
 import { applyCoupon } from './coupons';
+import { cleanPersonalisation } from './personalise';
 import { shippingFor } from './format';
 import type { OrderItem } from './types';
 
-export type IncomingLine = { productId: string; variantId: string | null; qty: number };
+export type IncomingLine = {
+  productId: string;
+  variantId: string | null;
+  qty: number;
+  personalisation?: unknown;
+};
 
 /**
  * Re-prices a cart on the server from the catalogue.
@@ -60,6 +66,11 @@ export async function priceCart(lines: IncomingLine[], couponCode?: unknown) {
       product_id: dbConfigured() ? product.id : null,
       product_name: product.name_en,
       variant_label: variant?.label ?? '',
+      // Sanitised here, not trusted from the browser: this text ends up in an
+      // email and on the workshop's worksheet.
+      personalisation: product.personalisable
+        ? cleanPersonalisation(line.personalisation)
+        : null,
       unit_price: unitPrice,
       qty,
       line_total: unitPrice * qty,

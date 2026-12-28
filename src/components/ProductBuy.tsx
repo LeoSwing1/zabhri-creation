@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { startRouteSplash } from '@/lib/routeSplash';
+import { PERSONALISE_FIELDS, isPersonalised } from '@/lib/personalise';
+import type { Personalisation } from '@/lib/types';
 import { useCart } from '@/store/cart';
 import { rupee, hasPrice } from '@/lib/format';
 import { trackViewItem, trackAddToCart } from '@/lib/analytics';
@@ -21,6 +23,10 @@ export default function ProductBuy({ product }: { product: Product }) {
   // the real action block; the sticky bar appears once it has scrolled away
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const [showSticky, setShowSticky] = useState(false);
+
+  const canPersonalise = !!product.personalisable;
+  const [custom, setCustom] = useState<Personalisation>({});
+  const [customErr, setCustomErr] = useState<string | null>(null);
 
   const variant = variants[pick];
   const delta = variant?.price_delta ?? 0;
@@ -69,6 +75,9 @@ export default function ProductBuy({ product }: { product: Product }) {
     };
   }, [showSticky]);
 
+  const requiredMissing = () =>
+    PERSONALISE_FIELDS.filter((f) => f.required && !(custom[f.key] ?? '').trim()).map((f) => f.label);
+
   const line = () => ({
     productId: product.id,
     slug: product.slug,
@@ -79,6 +88,7 @@ export default function ProductBuy({ product }: { product: Product }) {
     variantId: variant?.id ?? null,
     variantLabel: variant?.label ?? '',
     unitPrice: price!,
+    personalisation: canPersonalise && isPersonalised(custom) ? custom : null,
   });
 
   useEffect(() => {
@@ -86,6 +96,15 @@ export default function ProductBuy({ product }: { product: Product }) {
   }, [product.slug, product.name_en, product.price]);
 
   const onAdd = () => {
+    if (canPersonalise) {
+      const missing = requiredMissing();
+      if (missing.length) {
+        setCustomErr(`Please fill in: ${missing.join(', ')}.`);
+        document.getElementById('zc-personalise')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      setCustomErr(null);
+    }
     if (!sellable) return;
     add(line(), qty);
     trackAddToCart({ id: product.slug, name: product.name_en, price, qty, variant: variant?.label });
@@ -96,6 +115,15 @@ export default function ProductBuy({ product }: { product: Product }) {
 
   /** Straight to checkout — the basket drawer would only be in the way here. */
   const onBuyNow = () => {
+    if (canPersonalise) {
+      const missing = requiredMissing();
+      if (missing.length) {
+        setCustomErr(`Please fill in: ${missing.join(', ')}.`);
+        document.getElementById('zc-personalise')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      setCustomErr(null);
+    }
     if (!sellable) return;
     add(line(), qty);
     trackAddToCart({ id: product.slug, name: product.name_en, price, qty, variant: variant?.label });
@@ -175,6 +203,47 @@ export default function ProductBuy({ product }: { product: Product }) {
           <button type="button" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} aria-label="More" className="h-11 w-11 text-xl leading-none">+</button>
         </div>
       </div>
+
+      {canPersonalise && (
+        <div id="zc-personalise" className="mt-7 border border-brand/25 bg-white p-6 max-[620px]:p-4">
+          <h3 className="font-serif text-[20px] leading-snug">Make it theirs</h3>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">
+            Personalised pieces are strung to order, so allow an extra day or two before dispatch.
+          </p>
+
+          <div className="mt-5 grid gap-4">
+            {PERSONALISE_FIELDS.map((f) => (
+              <label key={f.key}>
+                <span className="label">
+                  {f.label}
+                  {!f.required && <span className="text-ink-soft/70"> (optional)</span>}
+                </span>
+                {f.key === 'message' ? (
+                  <textarea
+                    className="field min-h-[64px]"
+                    maxLength={f.max}
+                    value={custom[f.key] ?? ''}
+                    onChange={(e) => setCustom((c) => ({ ...c, [f.key]: e.target.value }))}
+                  />
+                ) : (
+                  <input
+                    className="field"
+                    maxLength={f.max}
+                    value={custom[f.key] ?? ''}
+                    onChange={(e) => setCustom((c) => ({ ...c, [f.key]: e.target.value }))}
+                  />
+                )}
+                <span className="mt-1.5 block text-[13px] text-ink-soft/80">
+                  {f.hint}
+                  {(custom[f.key] ?? '').length > 0 && ` · ${(custom[f.key] ?? '').length}/${f.max}`}
+                </span>
+              </label>
+            ))}
+          </div>
+
+          {customErr && <p className="mt-3 text-[15px] text-kesari">{customErr}</p>}
+        </div>
+      )}
 
       <div ref={actionsRef} className="mt-7 flex flex-wrap gap-3">
         {soldOut ? (

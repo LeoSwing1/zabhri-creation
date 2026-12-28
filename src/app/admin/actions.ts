@@ -87,6 +87,7 @@ export async function saveProduct(form: FormData): Promise<Result> {
     metal: String(form.get('metal') ?? '').trim() || null,
     images,
     is_featured: form.get('is_featured') === 'on',
+    personalisable: form.get('personalisable') === 'on',
     is_active: form.get('is_active') === 'on',
     sort: Number(form.get('sort')) || 0,
   };

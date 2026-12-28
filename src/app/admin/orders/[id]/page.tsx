@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase-server';
 import { dbConfigured } from '@/lib/queries';
+import { PERSONALISE_FIELDS, isPersonalised } from '@/lib/personalise';
 import { rupee, dateIN } from '@/lib/format';
 import OrderControls from '@/components/admin/OrderControls';
 import DispatchPanel from '@/components/admin/DispatchPanel';
@@ -16,7 +17,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const sb = await supabaseServer();
   const { data } = await sb
     .from('orders')
-    .select('*, order_items ( product_id, product_name, variant_label, unit_price, qty, line_total )')
+    .select('*, order_items ( product_id, product_name, variant_label, unit_price, qty, line_total, personalisation )')
     .eq('id', id)
     .maybeSingle();
 
@@ -59,8 +60,25 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <tbody>
               {(order.order_items ?? []).map((it, i) => (
                 <tr key={i} className="border-b border-marble-lo/70 last:border-0">
-                  <td className="px-5 py-3">{it.product_name}</td>
-                  <td className="px-5 py-3 text-ink-soft">{it.variant_label || '—'}</td>
+                  <td className="px-5 py-3">
+                    {it.product_name}
+                    {isPersonalised(it.personalisation) && (
+                      // The workshop makes the piece from this, so it sits with
+                      // the item rather than in a note at the bottom.
+                      <div className="mt-2 border-l-2 border-brand/50 bg-brand/5 py-2 pl-3">
+                        <p className="label text-brand">Personalise</p>
+                        <dl className="mt-1 grid gap-0.5 text-[14px]">
+                          {PERSONALISE_FIELDS.filter((f) => it.personalisation?.[f.key]).map((f) => (
+                            <div key={f.key} className="flex gap-2">
+                              <dt className="shrink-0 text-ink-soft">{f.label}:</dt>
+                              <dd className="m-0 font-semibold">{it.personalisation?.[f.key]}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-5 py-3 align-top text-ink-soft">{it.variant_label || '—'}</td>
                   <td className="px-5 py-3 text-right">{rupee(it.unit_price)}</td>
                   <td className="px-5 py-3 text-right">{it.qty}</td>
                   <td className="px-5 py-3 text-right font-serif">{rupee(it.line_total)}</td>

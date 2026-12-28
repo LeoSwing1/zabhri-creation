@@ -6,6 +6,8 @@
  * already paid for, so every function returns a boolean and never throws.
  */
 
+import { PERSONALISE_FIELDS } from './personalise';
+
 const API = 'https://api.brevo.com/v3/smtp/email';
 
 type Address = { email: string; name?: string };
@@ -48,6 +50,19 @@ async function send(opts: {
   }
 }
 
+/** Personalisation, spelled out under the item it belongs to. */
+function personalisationRows(p?: Record<string, string> | null) {
+  if (!p) return '';
+  const rows = PERSONALISE_FIELDS.filter((f) => p[f.key])
+    .map((f) => `<div><span style="color:#4A4740">${f.label}:</span> <strong>${esc(p[f.key])}</strong></div>`)
+    .join('');
+  if (!rows) return '';
+  return `<div style="margin-top:6px;padding:7px 10px;border-left:3px solid #98003E;background:#FBF2F6;font-size:13px">
+    <div style="color:#98003E;font-weight:600;letter-spacing:.08em;font-size:11px;text-transform:uppercase">Personalise</div>
+    ${rows}
+  </div>`;
+}
+
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
@@ -82,7 +97,10 @@ type OrderMail = {
   city: string;
   state: string;
   pincode: string;
-  items: { product_name: string; variant_label: string; qty: number; line_total: number }[];
+  items: {
+    product_name: string; variant_label: string; qty: number; line_total: number;
+    personalisation?: Record<string, string> | null;
+  }[];
   subtotal: number;
   shipping: number;
   total: number;
@@ -95,6 +113,7 @@ function itemRows(items: OrderMail['items']) {
       (i) => `<tr>
         <td style="padding:8px 0;border-bottom:1px solid #DDD8C8">${esc(i.product_name)}
           ${i.variant_label ? `<br><span style="color:#4A4740;font-size:13px">${esc(i.variant_label)}</span>` : ''}
+          ${personalisationRows(i.personalisation)}
         </td>
         <td style="padding:8px 0;border-bottom:1px solid #DDD8C8;text-align:right">${i.qty}</td>
         <td style="padding:8px 0;border-bottom:1px solid #DDD8C8;text-align:right">${money(i.line_total)}</td>
