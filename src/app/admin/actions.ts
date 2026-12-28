@@ -3,10 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase-server';
 import { slugify } from '@/lib/format';
+import { shipOrder, shiprocketReady } from '@/lib/shiprocket';
 import { trackingLink } from '@/lib/couriers';
 import { sendDispatchNotice } from '@/lib/email';
 
-type Result = { ok: true } | { ok: false; error: string };
+type Result = { ok: true; message?: string } | { ok: false; error: string };
 
 /** Every action goes through the user's own session, so RLS enforces is_admin(). */
 async function asAdmin() {
@@ -373,4 +374,82 @@ export async function deleteCoupon(code: string): Promise<Result> {
   if (error) return { ok: false, error: 'Delete nahi hua.' };
   revalidatePath('/admin/coupons');
   return { ok: true };
+}
+
+
+/**
+ * Books the shipment with Shiprocket and files the AWB it comes back with.
+ *
+ * The same row as a hand-typed dispatch, so everything downstream — the
+ * tracking page, the dispatch email, the courier link — works identically
+ * whether the AWB was booked here or typed in. If Shiprocket is not
+ * configured or refuses, nothing is written and the panel still takes an AWB
+ * by hand.
+ */
+export async function dispatchViaShiprocket(orderId: string): Promise<Result> {
+  const sb = await asAdmin();
+  if (!sb) return DENIED;
+  if (!shiprocketReady()) {
+    return { ok: false, error: 'Shiprocket credentials nahi hain. AWB haath se daal dein.' };
+  }
+
+  const { data: order } = await sb
+    .from('orders')
+    .select('*, order_items ( product_name, variant_label, qty, unit_price )')
+    .eq('id', orderId)
+    .single();
+
+  if (!order) return { ok: false, error: 'Order nahi mila.' };
+  if (order.awb) return { ok: false, error: `Is order par pehle se AWB hai (${order.awb}).` };
+  if (order.payment_status !== 'paid' && order.payment_method !== 'cod') {
+    return { ok: false, error: 'Payment abhi tak nahi aayi — pehle wo confirm karein.' };
+  }
+
+  let shipped;
+  try {
+    shipped = await shipOrder(order);
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Shiprocket ne mana kar diya.' };
+  }
+
+  const tracking_url = trackingLink(shipped.courier, shipped.awb);
+
+  const { error } = await sb
+    .from('orders')
+    .update({
+      courier: shipped.courier,
+      awb: shipped.awb,
+      tracking_url,
+      dispatched_at: new Date().toISOString(),
+      status: 'shipped',
+    })
+    .eq('id', orderId);
+
+  if (error) {
+    // The shipment is real at this point, so say the number rather than
+    // swallow it — otherwise it is only findable in the Shiprocket panel.
+    return {
+      ok: false,
+      error: `Shipment ban gaya (AWB ${shipped.awb}, ${shipped.courier}) par save nahi hua. Haath se daal dein.`,
+    };
+  }
+
+  await sendDispatchNotice({
+    orderNo: order.order_no,
+    customerName: order.customer_name,
+    email: order.email,
+    courier: shipped.courier,
+    awb: shipped.awb,
+    trackingUrl: tracking_url,
+    city: order.city,
+  }).catch(() => false);
+
+  revalidatePath('/admin');
+  revalidatePath(`/admin/orders/${orderId}`);
+  return {
+    ok: true,
+    message: shipped.pickupScheduled
+      ? `${shipped.courier} — AWB ${shipped.awb}. Pickup book ho gaya.`
+      : `${shipped.courier} — AWB ${shipped.awb}. Pickup panel se book karna hoga.`,
+  };
 }

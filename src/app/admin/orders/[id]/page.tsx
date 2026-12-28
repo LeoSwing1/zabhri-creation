@@ -6,6 +6,7 @@ import { PERSONALISE_FIELDS, isPersonalised } from '@/lib/personalise';
 import { rupee, dateIN } from '@/lib/format';
 import OrderControls from '@/components/admin/OrderControls';
 import DispatchPanel from '@/components/admin/DispatchPanel';
+import { shiprocketReady } from '@/lib/shiprocket';
 import type { Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -111,6 +112,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </div>
 
           <DispatchPanel
+          shiprocket={shiprocketReady()}
             orderId={order.id}
             orderNo={order.order_no}
             status={order.status}

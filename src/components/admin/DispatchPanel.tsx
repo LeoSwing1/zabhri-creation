@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { setDispatch, markDelivered } from '@/app/admin/actions';
+import { dispatchViaShiprocket, setDispatch, markDelivered } from '@/app/admin/actions';
 import { COURIER_NAMES } from '@/lib/couriers';
 import { dateIN } from '@/lib/format';
 
@@ -16,15 +16,33 @@ type Props = {
   deliveredAt: string | null;
   customerPhone: string;
   orderNo: string;
+  /** false when the Shiprocket credentials are not set — the button is hidden */
+  shiprocket?: boolean;
 };
 
 export default function DispatchPanel({
   orderId, status, courier, awb, trackingUrl, dispatchedAt, deliveredAt, customerPhone, orderNo,
+  shiprocket = false,
 }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [edit, setEdit] = useState(!awb);
+  const [note, setNote] = useState<string | null>(null);
+
+  /** Books it with Shiprocket; the hand-typed form below stays either way. */
+  const bookWithShiprocket = () =>
+    start(async () => {
+      setError(null);
+      setNote(null);
+      const r = await dispatchViaShiprocket(orderId);
+      if (r.ok) {
+        setNote(r.message ?? 'Booked.');
+        router.refresh();
+      } else {
+        setError(r.error);
+      }
+    });
 
   const dispatched = !!awb;
 
@@ -111,6 +129,28 @@ export default function DispatchPanel({
           </p>
         </>
       ) : (
+        <>
+        {shiprocket && !awb && (
+          <div className="mb-5 border border-mor/40 bg-mor/5 p-5">
+            <p className="text-[16px] leading-relaxed">
+              Shiprocket se seedha book kar dein — order banega, courier assign hoga, AWB aayega
+              aur pickup lag jayega.
+            </p>
+            <button
+              type="button"
+              onClick={bookWithShiprocket}
+              disabled={pending}
+              className="btn btn-fill mt-4 disabled:opacity-50"
+            >
+              {pending ? 'Booking…' : 'Book with Shiprocket'}
+            </button>
+            {note && <p className="mt-3 text-[15px] text-mor">{note}</p>}
+            <p className="mt-3 text-[14px] text-ink-soft">
+              Ya neeche AWB haath se daal dein.
+            </p>
+          </div>
+        )}
+
         <form onSubmit={submit}>
           <p className="mb-4 text-[15px] text-ink-soft">
             Saving this marks the order shipped and emails the customer the tracking link.
@@ -153,6 +193,7 @@ export default function DispatchPanel({
             )}
           </div>
         </form>
+        </>
       )}
     </div>
   );

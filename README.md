@@ -415,6 +415,41 @@ is down or the pincode is unusual, the customer types the city and state as
 they always could. Email and the order note start collapsed — a shorter form is
 a form more people finish.
 
+## Shiprocket
+
+Set `SHIPROCKET_EMAIL` and `SHIPROCKET_PASSWORD` (an API user from Settings →
+API → Configure, not the owner's login) and the order page grows a **Book with
+Shiprocket** button: it creates the shipment, assigns a courier, takes the AWB
+and books the pickup in one go, then writes the AWB into the same fields a
+hand-typed dispatch uses. The tracking page, the dispatch email and the courier
+link behave identically either way.
+
+Without the credentials the button is not shown and the panel works exactly as
+before. This never becomes the only way to ship an order.
+
+Two details worth knowing. The token is cached for under a day and any 401
+triggers one fresh login and one retry, because sources disagree on whether it
+lasts 24 hours or 10 days — correct under either. And the three API steps are
+not rolled back if a later one fails: a shipment with no AWB can be fixed from
+the Shiprocket panel, a half-deleted one cannot. If the AWB comes back but the
+database write fails, the error carries the AWB rather than swallowing it.
+
+`SHIPROCKET_PICKUP_LOCATION` must match a pickup location saved in the panel.
+The parcel defaults describe a bracelet in a pouch; set them higher once the
+devotional line ships, since wooden pieces are charged on volumetric weight.
+
+## Product feed
+
+`/feed.xml` is one feed for both Google Merchant Center and Meta's catalogue —
+both read Google's RSS 2.0 shape. Paste the URL into either as a scheduled
+fetch and Shopping, free listings, Instagram Shopping and dynamic Meta ads stay
+current on their own, with no CSV to re-upload when a price changes.
+
+Products without a price are left out rather than sent at zero: a feed that
+lies about price gets the whole account warned. Availability follows real
+stock, and `identifier_exists: no` is set because handmade pieces carry no
+barcode — Google expects that stated rather than left blank.
+
 ## Still to come
 
 - **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam
