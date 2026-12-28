@@ -70,7 +70,7 @@ export default function ShopBrowser({ products, categories }: Props) {
             onChange={(e) => setQ(e.target.value)}
             placeholder="black gold, blue, pearl…"
             autoComplete="off"
-            className="w-[180px] border-0 bg-transparent text-[13px] uppercase tracking-[0.08em] text-ink outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-soft/60 max-[620px]:w-full"
+            className="w-[180px] border-0 bg-transparent text-[14px] uppercase tracking-[0.08em] text-ink outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-soft/60 max-[620px]:w-full"
           />
         </label>
       </div>

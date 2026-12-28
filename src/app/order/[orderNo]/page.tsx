@@ -21,7 +21,7 @@ export default async function OrderDonePage({ params, searchParams }: Props) {
       <div className="shell max-w-[680px] text-center">
         <Ornament name="i-seal" className="mx-auto mb-7 h-20 w-20" />
         <h1 className="text-[clamp(28px,3.4vw,40px)] leading-tight">Order received</h1>
-        <p className="mt-3 text-[13px] uppercase tracking-[0.2em] text-mor">Thank you</p>
+        <p className="mt-3 text-[14px] uppercase tracking-[0.2em] text-mor">Thank you</p>
 
         <p className="mx-auto mt-7 max-w-[46ch] text-ink-soft">
           Your order number is <strong className="font-serif text-[21px] text-ink">{orderNo}</strong>.
@@ -29,7 +29,7 @@ export default async function OrderDonePage({ params, searchParams }: Props) {
         </p>
 
         {sp.demo && (
-          <p className="mx-auto mt-6 max-w-[52ch] border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-left text-[14px]">
+          <p className="mx-auto mt-6 max-w-[52ch] border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-left text-[15px]">
             Demo mode — Supabase is not connected, so this order was not saved.
           </p>
         )}
@@ -41,8 +41,8 @@ export default async function OrderDonePage({ params, searchParams }: Props) {
             ['3–5 days', 'The courier picks up and we email you the tracking number.'],
           ].map(([when, what]) => (
             <div key={when} className="flex gap-4 border border-marble-lo bg-white p-5">
-              <span className="w-[110px] shrink-0 font-serif text-[17px]">{when}</span>
-              <span className="text-[15px] text-ink-soft">{what}</span>
+              <span className="w-[110px] shrink-0 font-serif text-[18px]">{when}</span>
+              <span className="text-[16px] text-ink-soft">{what}</span>
             </div>
           ))}
         </div>

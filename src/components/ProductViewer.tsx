@@ -189,7 +189,7 @@ export default function ProductViewer({ images, alt, tag, spin = [] }: Props) {
           aria-label={`${alt} — larger view`}
         >
           <div className="flex items-center justify-between px-6 py-4 text-white">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">
+            <span className="text-[11.5px] font-semibold uppercase tracking-[0.18em]">
               {alt} · {active + 1}/{images.length}
               <span className="ml-3 font-normal normal-case tracking-normal text-white/55 max-[620px]:hidden">
                 Click the photo to zoom · click away or press Esc to close
@@ -199,7 +199,7 @@ export default function ProductViewer({ images, alt, tag, spin = [] }: Props) {
               type="button"
               onClick={close}
               aria-label="Close"
-              className="flex items-center gap-2 border border-white/45 bg-white/10 py-2.5 pl-3.5 pr-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-white hover:bg-white/20"
+              className="flex items-center gap-2 border border-white/45 bg-white/10 py-2.5 pl-3.5 pr-4 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-white hover:bg-white/20"
             >
               <Ornament name="i-close" className="h-4 w-4" />
               Close

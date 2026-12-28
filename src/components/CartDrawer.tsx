@@ -39,7 +39,7 @@ export default function CartDrawer({ settings }: { settings: StoreSettings }) {
         <header className="flex items-center justify-between bg-night px-[22px] py-5 text-white">
           <h2 className="font-serif text-[21px]">
             Your basket
-            <span className="block text-[11px] uppercase tracking-[0.16em] text-gold">Handmade with love</span>
+            <span className="block text-[11.5px] uppercase tracking-[0.16em] text-gold">Handmade with love</span>
           </h2>
           <button
             type="button"
@@ -74,14 +74,14 @@ export default function CartDrawer({ settings }: { settings: StoreSettings }) {
                   <Ornament name={l.icon} className="h-10 w-10" />
                 </span>
                 <span>
-                  <strong className="block font-sans text-[15px] font-semibold leading-tight">{l.name}</strong>
-                  <em className="text-[13px] not-italic text-ink-soft">{l.variantLabel}</em>
+                  <strong className="block font-sans text-[16px] font-semibold leading-tight">{l.name}</strong>
+                  <em className="text-[14px] not-italic text-ink-soft">{l.variantLabel}</em>
                   <span className="mt-2 flex items-center gap-0.5">
                     <button
                       type="button"
                       onClick={() => setQty(i, l.qty - 1)}
                       aria-label="Fewer"
-                      className="h-[26px] w-[26px] border border-ink/20 text-[15px] leading-none"
+                      className="h-[26px] w-[26px] border border-ink/20 text-[16px] leading-none"
                     >
                       –
                     </button>
@@ -90,14 +90,14 @@ export default function CartDrawer({ settings }: { settings: StoreSettings }) {
                       type="button"
                       onClick={() => setQty(i, l.qty + 1)}
                       aria-label="More"
-                      className="h-[26px] w-[26px] border border-ink/20 text-[15px] leading-none"
+                      className="h-[26px] w-[26px] border border-ink/20 text-[16px] leading-none"
                     >
                       +
                     </button>
                   </span>
                 </span>
                 <span className="text-right">
-                  <span className="block whitespace-nowrap font-serif text-[17px]">
+                  <span className="block whitespace-nowrap font-serif text-[18px]">
                     {rupee(l.unitPrice * l.qty)}
                   </span>
                   <button
@@ -115,11 +115,11 @@ export default function CartDrawer({ settings }: { settings: StoreSettings }) {
 
         {lines.length > 0 && (
           <div className="border-t border-marble-lo bg-white px-[22px] pb-6 pt-5">
-            <div className="mb-1.5 flex items-baseline justify-between text-[15px]">
+            <div className="mb-1.5 flex items-baseline justify-between text-[16px]">
               <span>Total</span>
               <b className="font-serif text-[26px] font-normal">{rupee(subtotal + shipping)}</b>
             </div>
-            <p className="mb-4 text-[13px] text-mor">
+            <p className="mb-4 text-[14px] text-mor">
               {shipping
                 ? `Shipping ${rupee(shipping)} · add ${rupee(settings.free_ship_above - subtotal)} more for free delivery.`
                 : 'Free shipping on this order.'}

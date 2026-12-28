@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin" className="mr-auto font-serif text-[19px] tracking-[0.04em]">
               Zabhri Creations <span className="text-gold">· Admin</span>
             </Link>
-            <nav className="flex gap-5 text-[15px]">
+            <nav className="flex gap-5 text-[16px]">
               {TABS.map((t) => (
                 <Link key={t.href} href={t.href} className="text-[#D7DBEA] hover:text-gold-lite">
                   {t.label}

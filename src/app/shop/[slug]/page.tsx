@@ -104,9 +104,9 @@ export default async function ProductPage({ params }: Params) {
 
             <div>
               <h1 className="font-serif text-[clamp(28px,3.4vw,40px)] leading-tight">{product.name_en}</h1>
-              <p className="mt-2 font-deva text-[18px] text-mor">{product.name_hi}</p>
+              <p className="mt-2 font-deva text-[19px] text-mor">{product.name_hi}</p>
               {product.metal && (
-                <p className="mt-3 inline-block border border-ink/20 px-3 py-1.5 text-[13px] tracking-[0.04em] text-ink-soft">
+                <p className="mt-3 inline-block border border-ink/20 px-3 py-1.5 text-[14px] tracking-[0.04em] text-ink-soft">
                   {product.metal}
                 </p>
               )}
@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: Params) {
 
               <ProductBuy product={product} />
 
-              <dl className="mt-9 grid gap-3 border-t border-marble-lo pt-6 text-[15px]">
+              <dl className="mt-9 grid gap-3 border-t border-marble-lo pt-6 text-[16px]">
                 <div className="flex gap-3">
                   <dt className="w-[140px] shrink-0 text-ink-soft">Made</dt>
                   <dd className="m-0">Hand-strung in our own workshop</dd>

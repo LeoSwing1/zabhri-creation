@@ -63,13 +63,13 @@ export default function OrderControls({
         ))}
       </div>
 
-      <p className="mt-4 text-[13px] text-ink-soft">
+      <p className="mt-4 text-[14px] text-ink-soft">
         Method: <span className="uppercase">{paymentMethod}</span>
         {razorpayPaymentId && <><br />Razorpay: {razorpayPaymentId}</>}
       </p>
 
       {error && (
-        <p role="alert" className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2 pl-3 text-[13.5px]">
+        <p role="alert" className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2 pl-3 text-[14.5px]">
           {error}
         </p>
       )}

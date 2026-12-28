@@ -88,7 +88,7 @@ export default function TrackForm() {
         </div>
 
         {error && (
-          <p role="alert" className="mt-5 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[14px]">
+          <p role="alert" className="mt-5 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[15px]">
             {error}
           </p>
         )}
@@ -104,7 +104,7 @@ export default function TrackForm() {
         <div className="mt-8 border border-marble-lo bg-white p-7 max-[620px]:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-serif text-[24px]">{order.order_no}</h2>
-            <span className="text-[13.5px] text-ink-soft">Placed {dateIN(order.created_at)}</span>
+            <span className="text-[14.5px] text-ink-soft">Placed {dateIN(order.created_at)}</span>
           </div>
 
           {cancelled ? (
@@ -131,17 +131,17 @@ export default function TrackForm() {
                       )}
                     </span>
                     <span className="pb-7">
-                      <strong className={`block text-[15.5px] ${done ? '' : 'text-ink-soft'}`}>
+                      <strong className={`block text-[16.5px] ${done ? '' : 'text-ink-soft'}`}>
                         {STAGE_LABEL[st]}
                       </strong>
                       {current && st === 'shipped' && order.courier && (
-                        <span className="mt-1 block text-[14px] text-ink-soft">
+                        <span className="mt-1 block text-[15px] text-ink-soft">
                           {order.courier} · {order.awb}
                           {order.dispatched_at && <> · {dateIN(order.dispatched_at)}</>}
                         </span>
                       )}
                       {st === 'delivered' && order.delivered_at && (
-                        <span className="mt-1 block text-[14px] text-mor">{dateIN(order.delivered_at)}</span>
+                        <span className="mt-1 block text-[15px] text-mor">{dateIN(order.delivered_at)}</span>
                       )}
                     </span>
                   </li>
@@ -156,7 +156,7 @@ export default function TrackForm() {
             </a>
           )}
 
-          <dl className="mt-7 grid gap-2 border-t border-marble-lo pt-5 text-[14.5px]">
+          <dl className="mt-7 grid gap-2 border-t border-marble-lo pt-5 text-[15.5px]">
             <div className="flex gap-3">
               <dt className="w-[110px] shrink-0 text-ink-soft">Items</dt>
               <dd className="m-0">

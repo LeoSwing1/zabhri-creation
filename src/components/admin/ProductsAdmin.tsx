@@ -44,7 +44,7 @@ export default function ProductsAdmin({
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[clamp(24px,2.6vw,32px)]">Products</h1>
-          <p className="mt-1 text-[15px] text-ink-soft">
+          <p className="mt-1 text-[16px] text-ink-soft">
             {products.length} products · leave the price empty to show “Price on request”
           </p>
         </div>
@@ -54,7 +54,7 @@ export default function ProductsAdmin({
       </div>
 
       {error && (
-        <p role="alert" className="mb-6 border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[14px]">{error}</p>
+        <p role="alert" className="mb-6 border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[15px]">{error}</p>
       )}
 
       {editing && (
@@ -115,18 +115,18 @@ export default function ProductsAdmin({
               <input name="sort" type="number" className="field" defaultValue={p?.sort ?? 0} /></label>
 
             <div className="flex items-end gap-6 pb-2">
-              <label className="flex items-center gap-2 text-[15px]">
+              <label className="flex items-center gap-2 text-[16px]">
                 <input type="checkbox" name="is_active" defaultChecked={p?.is_active ?? true} className="accent-[#141B38]" />
                 Show on the site
               </label>
-              <label className="flex items-center gap-2 text-[15px]">
+              <label className="flex items-center gap-2 text-[16px]">
                 <input type="checkbox" name="is_featured" defaultChecked={p?.is_featured ?? false} className="accent-[#141B38]" />
                 Feature on the home page
               </label>
             </div>
           </div>
 
-          <p className="mt-5 text-[13px] text-ink-soft">
+          <p className="mt-5 text-[14px] text-ink-soft">
             Sizes are still edited in the Supabase <code>product_variants</code> table.
           </p>
 
@@ -142,9 +142,9 @@ export default function ProductsAdmin({
       )}
 
       <div className="overflow-x-auto border border-marble-lo bg-white">
-        <table className="w-full min-w-[760px] border-collapse text-[14.5px]">
+        <table className="w-full min-w-[760px] border-collapse text-[15.5px]">
           <thead>
-            <tr className="border-b border-marble-lo text-left text-[13px] text-ink-soft">
+            <tr className="border-b border-marble-lo text-left text-[14px] text-ink-soft">
               <th className="px-4 py-3 font-medium">Item</th>
               <th className="px-4 py-3 font-medium">Sizes</th>
               <th className="px-4 py-3 text-right font-medium">Price</th>
@@ -162,20 +162,20 @@ export default function ProductsAdmin({
                     </span>
                     <span>
                       <strong className="block font-semibold">{pr.name_en}</strong>
-                      <span className="font-deva text-[13px] text-mor">{pr.name_hi}</span>
+                      <span className="font-deva text-[14px] text-mor">{pr.name_hi}</span>
                     </span>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-[13px] text-ink-soft">
+                <td className="px-4 py-3 text-[14px] text-ink-soft">
                   {(pr.product_variants ?? []).map((v) => v.label).join(' · ') || '—'}
                 </td>
-                <td className="px-4 py-3 text-right font-serif text-[15px] whitespace-nowrap">{priceLabel(pr.price)}</td>
+                <td className="px-4 py-3 text-right font-serif text-[16px] whitespace-nowrap">{priceLabel(pr.price)}</td>
                 <td className="px-4 py-3">
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => toggle(pr.id, !pr.is_active)}
-                    className={`rounded-sm px-2 py-1 text-[12px] ${pr.is_active ? 'bg-mor text-white' : 'bg-ink/10 text-ink-soft'}`}
+                    className={`rounded-sm px-2 py-1 text-[12.5px] ${pr.is_active ? 'bg-mor text-white' : 'bg-ink/10 text-ink-soft'}`}
                   >
                     {pr.is_active ? 'live' : 'hidden'}
                   </button>
@@ -184,7 +184,7 @@ export default function ProductsAdmin({
                   <button
                     type="button"
                     onClick={() => { setEditing(pr); setError(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className="text-[13.5px] underline underline-offset-4 hover:text-kesari"
+                    className="text-[14.5px] underline underline-offset-4 hover:text-kesari"
                   >
                     edit
                   </button>

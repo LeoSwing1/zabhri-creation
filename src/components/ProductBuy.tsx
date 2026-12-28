@@ -110,7 +110,7 @@ export default function ProductBuy({ product }: { product: Product }) {
       {soldOut ? (
         <div className="border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4">
           <p className="font-serif text-[22px] leading-tight">Sold out</p>
-          <p className="mt-1 text-[14px] text-ink-soft">
+          <p className="mt-1 text-[15px] text-ink-soft">
             This size is being made again. Send an enquiry and we&apos;ll tell you the moment it is back.
           </p>
         </div>
@@ -121,13 +121,13 @@ export default function ProductBuy({ product }: { product: Product }) {
             {off > 0 && (
               <>
                 <s className="text-base text-ink-soft/70">{rupee(mrp!)}</s>
-                <span className="text-[13px] font-semibold tracking-[0.04em] text-mor">{off}% off</span>
+                <span className="text-[14px] font-semibold tracking-[0.04em] text-mor">{off}% off</span>
               </>
             )}
           </div>
-          <p className="mt-1 text-[13.5px] text-ink-soft">All taxes included · shipping at checkout</p>
+          <p className="mt-1 text-[14.5px] text-ink-soft">All taxes included · shipping at checkout</p>
           {lowStock && (
-            <p className="mt-2 text-[14px] font-semibold text-kesari">
+            <p className="mt-2 text-[15px] font-semibold text-kesari">
               Only {variant!.stock} left in this size
             </p>
           )}
@@ -135,7 +135,7 @@ export default function ProductBuy({ product }: { product: Product }) {
       ) : (
         <div className="border-l-[3px] border-gold bg-gold/5 py-3 pl-4">
           <p className="font-serif text-[22px] leading-tight">Price on request</p>
-          <p className="mt-1 text-[14px] text-ink-soft">
+          <p className="mt-1 text-[15px] text-ink-soft">
             Send an enquiry and we&apos;ll reply with the rate, usually the same day.
           </p>
         </div>
@@ -157,9 +157,9 @@ export default function ProductBuy({ product }: { product: Product }) {
                 >
                   {v.label}
                   {priced && v.price_delta > 0 && (
-                    <span className="ml-1.5 text-[12px] opacity-70">+{rupee(v.price_delta)}</span>
+                    <span className="ml-1.5 text-[12.5px] opacity-70">+{rupee(v.price_delta)}</span>
                   )}
-                  {gone && <span className="ml-1.5 text-[11px]">sold out</span>}
+                  {gone && <span className="ml-1.5 text-[11.5px]">sold out</span>}
                 </button>
               );
             })}
@@ -200,14 +200,14 @@ export default function ProductBuy({ product }: { product: Product }) {
       >
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12.5px] text-ink-soft">
+            <p className="truncate text-[13px] text-ink-soft">
               {product.name_en}
               {variant?.label ? ` · ${variant.label}` : ''}
             </p>
             {sellable ? (
               <p className="font-serif text-[20px] leading-tight">{rupee(price! * qty)}</p>
             ) : (
-              <p className="font-serif text-[18px] leading-tight">
+              <p className="font-serif text-[19px] leading-tight">
                 {soldOut ? 'Sold out' : 'Price on request'}
               </p>
             )}

@@ -20,7 +20,7 @@ const config: Config = {
         // Warm bone, not pink. The brand colour earns its weight by being rare.
         marble: { DEFAULT: '#F1ECE4', lo: '#E2DACE' },
         paper: '#FAF7F2',
-        ink: { DEFAULT: '#241318', soft: '#6E5B5F' },
+        ink: { DEFAULT: '#1E0F14', soft: '#5A464A' },
         gold: { DEFAULT: '#C7A24B', lite: '#E8CE87', deep: '#8E6F27' },
         kesari: '#C8155C',          // rani pink — the primary action colour
         rani: { DEFAULT: '#C8155C', lite: '#EE6AA0' },

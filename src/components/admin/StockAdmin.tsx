@@ -72,22 +72,22 @@ export default function StockAdmin({ products }: { products: Product[] }) {
       <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="text-[clamp(24px,2.6vw,32px)]">Stock</h1>
-          <p className="mt-1 text-[15px] text-ink-soft">
+          <p className="mt-1 text-[16px] text-ink-soft">
             Only sizes with tracking on are counted down when an order is placed.
           </p>
         </div>
         <div className="flex gap-8">
           <div>
             <span className="block font-serif text-[26px]">{totalUnits}</span>
-            <span className="text-[13px] text-ink-soft">units tracked</span>
+            <span className="text-[14px] text-ink-soft">units tracked</span>
           </div>
           <div>
             <span className={`block font-serif text-[26px] ${lowCount ? 'text-kesari' : ''}`}>{lowCount}</span>
-            <span className="text-[13px] text-ink-soft">running low</span>
+            <span className="text-[14px] text-ink-soft">running low</span>
           </div>
           <div>
             <span className={`block font-serif text-[26px] ${outCount ? 'text-kesari' : ''}`}>{outCount}</span>
-            <span className="text-[13px] text-ink-soft">sold out</span>
+            <span className="text-[14px] text-ink-soft">sold out</span>
           </div>
         </div>
       </div>
@@ -112,13 +112,13 @@ export default function StockAdmin({ products }: { products: Product[] }) {
       </div>
 
       {error && (
-        <p role="alert" className="mb-5 border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[14px]">{error}</p>
+        <p role="alert" className="mb-5 border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[15px]">{error}</p>
       )}
 
       <div className="overflow-x-auto border border-marble-lo bg-white">
-        <table className="w-full min-w-[820px] border-collapse text-[14.5px]">
+        <table className="w-full min-w-[820px] border-collapse text-[15.5px]">
           <thead>
-            <tr className="border-b border-marble-lo text-left text-[13px] text-ink-soft">
+            <tr className="border-b border-marble-lo text-left text-[14px] text-ink-soft">
               <th className="px-4 py-3 font-medium">Product</th>
               <th className="px-4 py-3 font-medium">Size</th>
               <th className="px-4 py-3 font-medium">State</th>
@@ -147,15 +147,15 @@ export default function StockAdmin({ products }: { products: Product[] }) {
                       </span>
                       <span>
                         <strong className="block font-semibold">{product.name_en}</strong>
-                        {!product.is_active && <span className="text-[12px] text-ink-soft">hidden from the shop</span>}
+                        {!product.is_active && <span className="text-[12.5px] text-ink-soft">hidden from the shop</span>}
                       </span>
                     </div>
                   </td>
                   <td className="px-4 py-3">{variant.label}</td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-sm px-2 py-1 text-[12px] ${st.tone}`}>{st.label}</span>
+                    <span className={`rounded-sm px-2 py-1 text-[12.5px] ${st.tone}`}>{st.label}</span>
                   </td>
-                  <td className="px-4 py-3 text-right font-serif text-[18px]">
+                  <td className="px-4 py-3 text-right font-serif text-[19px]">
                     {variant.track_stock ? variant.stock : '—'}
                   </td>
                   <td className="px-4 py-3">
@@ -163,34 +163,34 @@ export default function StockAdmin({ products }: { products: Product[] }) {
                       <span className="inline-flex items-center border border-ink/20">
                         <button type="button" disabled={pending} onClick={() => bump(variant.id, -1)} aria-label="One less" className="h-9 w-9 text-lg leading-none">–</button>
                         <button type="button" disabled={pending} onClick={() => bump(variant.id, 1)} aria-label="One more" className="h-9 w-9 border-l border-ink/20 text-lg leading-none">+</button>
-                        <button type="button" disabled={pending} onClick={() => bump(variant.id, 10)} className="h-9 border-l border-ink/20 px-2.5 text-[13px]">+10</button>
+                        <button type="button" disabled={pending} onClick={() => bump(variant.id, 10)} className="h-9 border-l border-ink/20 px-2.5 text-[14px]">+10</button>
                       </span>
                     ) : (
-                      <span className="text-[13px] text-ink-soft/70">—</span>
+                      <span className="text-[14px] text-ink-soft/70">—</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     {open ? (
                       <form onSubmit={(e) => save(variant.id, e)} className="inline-grid gap-2 text-left">
-                        <label className="flex items-center gap-2 text-[13px]">
+                        <label className="flex items-center gap-2 text-[14px]">
                           <span className="w-[96px] text-ink-soft">In stock</span>
-                          <input name="stock" type="number" min={0} defaultValue={variant.stock} className="field w-[110px] px-2 py-1.5 text-[14px]" />
+                          <input name="stock" type="number" min={0} defaultValue={variant.stock} className="field w-[110px] px-2 py-1.5 text-[15px]" />
                         </label>
-                        <label className="flex items-center gap-2 text-[13px]">
+                        <label className="flex items-center gap-2 text-[14px]">
                           <span className="w-[96px] text-ink-soft">Warn at</span>
-                          <input name="low_stock_at" type="number" min={0} defaultValue={variant.low_stock_at} className="field w-[110px] px-2 py-1.5 text-[14px]" />
+                          <input name="low_stock_at" type="number" min={0} defaultValue={variant.low_stock_at} className="field w-[110px] px-2 py-1.5 text-[15px]" />
                         </label>
-                        <label className="flex items-center gap-2 text-[13px]">
+                        <label className="flex items-center gap-2 text-[14px]">
                           <input type="checkbox" name="track_stock" defaultChecked={variant.track_stock} className="accent-[#141B38]" />
                           Track this size
                         </label>
                         <span className="flex gap-2">
-                          <button type="submit" disabled={pending} className="rounded-sm bg-night px-3 py-1.5 text-[13px] text-white">Save</button>
-                          <button type="button" onClick={() => setEditing(null)} className="rounded-sm border border-ink/25 px-3 py-1.5 text-[13px]">Cancel</button>
+                          <button type="submit" disabled={pending} className="rounded-sm bg-night px-3 py-1.5 text-[14px] text-white">Save</button>
+                          <button type="button" onClick={() => setEditing(null)} className="rounded-sm border border-ink/25 px-3 py-1.5 text-[14px]">Cancel</button>
                         </span>
                       </form>
                     ) : (
-                      <button type="button" onClick={() => setEditing(variant.id)} className="text-[13.5px] underline underline-offset-4 hover:text-kesari">
+                      <button type="button" onClick={() => setEditing(variant.id)} className="text-[14.5px] underline underline-offset-4 hover:text-kesari">
                         edit
                       </button>
                     )}
@@ -202,7 +202,7 @@ export default function StockAdmin({ products }: { products: Product[] }) {
         </table>
       </div>
 
-      <p className="mt-5 max-w-[70ch] text-[13.5px] text-ink-soft">
+      <p className="mt-5 max-w-[70ch] text-[14.5px] text-ink-soft">
         Stock is claimed the moment an order is placed, so two customers cannot take the last piece.
         Cancelling an order in the admin puts it back.
       </p>

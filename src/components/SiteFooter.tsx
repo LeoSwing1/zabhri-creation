@@ -5,7 +5,7 @@ import type { StoreSettings } from '@/lib/types';
 export default function SiteFooter({ settings }: { settings: StoreSettings }) {
   const tel = settings.store_phone.replace(/\s/g, '');
   return (
-    <footer className="bg-night-deep pb-6 pt-[62px] text-[15px] text-[#A9B1C9]">
+    <footer className="bg-night-deep pb-6 pt-[62px] text-[16px] text-[#A9B1C9]">
       <div className="shell grid grid-cols-[1.4fr_1fr_1fr_1.1fr] gap-10 max-[1040px]:grid-cols-2 max-[620px]:grid-cols-1 max-[620px]:gap-8">
         <div>
           <Image
@@ -15,7 +15,7 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
             height={180}
             className="mb-4 h-12 w-12 object-contain"
           />
-          <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Zabhri Creations</h4>
+          <h4 className="mb-4 font-serif text-[19px] tracking-[0.03em] text-white">Zabhri Creations</h4>
           <p className="mb-3.5 max-w-[38ch] leading-relaxed">
             Evil eye bracelets and wooden devotional décor, made by hand in our own workshop by a team of women. Retail and bulk, across India.
           </p>
@@ -31,7 +31,7 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
         </div>
 
         <div>
-          <h4 className="mb-4 font-serif text-[17px] tracking-[0.03em] text-white">Shop</h4>
+          <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Shop</h4>
           <ul className="grid gap-2.5">
             <li><Link href="/shop?c=black-gold" className="hover:text-gold-lite">Black &amp; Gold</Link></li>
             <li><Link href="/shop?c=classic" className="hover:text-gold-lite">Classic Evil Eye</Link></li>
@@ -42,15 +42,19 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
         </div>
 
         <div>
-          <h4 className="mb-4 font-serif text-[17px] tracking-[0.03em] text-white">Help</h4>
+          <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Help</h4>
           <ul className="grid gap-2.5">
             <li><Link href="/track" className="hover:text-gold-lite">Track your order</Link></li>
             <li><Link href="/about" className="hover:text-gold-lite">Our workshop</Link></li>
             <li><Link href="/help" className="hover:text-gold-lite">Delivery &amp; returns</Link></li>
             <li><Link href="/bulk" className="hover:text-gold-lite">Bulk &amp; wholesale</Link></li>
+            <li><Link href="/devotional" className="hover:text-gold-lite">Devotional décor</Link></li>
+            <li><Link href="/faq" className="hover:text-gold-lite">Questions, answered</Link></li>
+            <li><Link href="/care" className="hover:text-gold-lite">Care &amp; sizing</Link></li>
+            <li><Link href="/contact" className="hover:text-gold-lite">Contact us</Link></li>
           </ul>
 
-          <h4 className="mb-4 mt-7 font-serif text-[17px] tracking-[0.03em] text-white">Policies</h4>
+          <h4 className="mb-4 mt-7 font-serif text-[18px] tracking-[0.03em] text-white">Policies</h4>
           <ul className="grid gap-2.5">
             <li><Link href="/shipping" className="hover:text-gold-lite">Shipping &amp; delivery</Link></li>
             <li><Link href="/refunds" className="hover:text-gold-lite">Returns &amp; refunds</Link></li>
@@ -60,7 +64,7 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
         </div>
 
         <div>
-          <h4 className="mb-4 font-serif text-[17px] tracking-[0.03em] text-white">Contact</h4>
+          <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Contact</h4>
           <ul className="grid gap-2.5">
             <li><a href={`tel:${tel}`} className="hover:text-gold-lite">{settings.store_phone}</a></li>
             <li><a href="mailto:orders@zabhricreations.com" className="hover:text-gold-lite">orders@zabhricreations.com</a></li>
@@ -70,7 +74,7 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
         </div>
       </div>
 
-      <div className="shell mt-11 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-5 text-[13.5px]">
+      <div className="shell mt-11 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-5 text-[14.5px]">
         <span>© {new Date().getFullYear()} Zabhri Creations · GSTIN pending</span>
         <span className="text-gold">Crafting beauty, spreading devotion</span>
       </div>

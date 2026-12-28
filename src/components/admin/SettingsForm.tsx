@@ -23,7 +23,7 @@ export default function SettingsForm({ settings }: { settings: StoreSettings }) 
   return (
     <section className="shell max-w-[720px] py-10">
       <h1 className="text-[clamp(24px,2.6vw,32px)]">Settings</h1>
-      <p className="mt-1 text-[15px] text-ink-soft">
+      <p className="mt-1 text-[16px] text-ink-soft">
         Shipping, COD aur WhatsApp number — site par turant lagu ho jate hain.
       </p>
 
@@ -37,7 +37,7 @@ export default function SettingsForm({ settings }: { settings: StoreSettings }) 
           <label><span className="label">COD ki maximum value (₹)</span>
             <input name="cod_max" type="number" min={0} className="field" defaultValue={settings.cod_max} required /></label>
           <div className="flex items-end pb-3">
-            <label className="flex items-center gap-2 text-[15px]">
+            <label className="flex items-center gap-2 text-[16px]">
               <input type="checkbox" name="cod_enabled" defaultChecked={settings.cod_enabled} className="accent-[#141B38]" />
               COD chalu rakhein
             </label>
@@ -53,7 +53,7 @@ export default function SettingsForm({ settings }: { settings: StoreSettings }) 
         </div>
 
         {msg && (
-          <p role="status" className={`mt-5 border-l-[3px] py-2.5 pl-3 text-[14px] ${msg.ok ? 'border-mor bg-mor/5' : 'border-kesari bg-kesari/5'}`}>
+          <p role="status" className={`mt-5 border-l-[3px] py-2.5 pl-3 text-[15px] ${msg.ok ? 'border-mor bg-mor/5' : 'border-kesari bg-kesari/5'}`}>
             {msg.text}
           </p>
         )}

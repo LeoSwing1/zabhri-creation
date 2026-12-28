@@ -31,7 +31,7 @@ export default async function BulkPage() {
       <FloatingWhatsApp number={settings.whatsapp_number} />
       <section className="bg-night py-[64px] text-[#EDEFF6] max-[860px]:py-11">
         <div className="shell max-w-[720px]">
-          <p className="mb-5 text-[12px] uppercase tracking-[0.2em] text-gold">Bulk &amp; wholesale</p>
+          <p className="mb-5 text-[12.5px] uppercase tracking-[0.2em] text-gold">Bulk &amp; wholesale</p>
           <h1 className="font-serif text-[clamp(30px,3.8vw,46px)] leading-[1.12] text-white">
             Most of what we make leaves in boxes, not envelopes.
           </h1>
@@ -50,7 +50,7 @@ export default async function BulkPage() {
               {TIERS.map(([qty, who]) => (
                 <div key={qty} className="bg-paper px-6 py-5">
                   <h3 className="font-serif text-[20px]">{qty}</h3>
-                  <p className="mt-1.5 text-[14.5px] text-ink-soft">{who}</p>
+                  <p className="mt-1.5 text-[15.5px] text-ink-soft">{who}</p>
                 </div>
               ))}
             </div>
@@ -59,11 +59,11 @@ export default async function BulkPage() {
             <div className="mt-5">
               {FAQ.map(([q, a], i) => (
                 <details key={q} open={i === 0} className="border-b border-marble-lo py-1">
-                  <summary className="relative cursor-pointer list-none py-4 pr-9 font-serif text-[18px] leading-snug marker:content-none">
+                  <summary className="relative cursor-pointer list-none py-4 pr-9 font-serif text-[19px] leading-snug marker:content-none">
                     {q}
                     <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 font-sans text-[24px] leading-none text-kesari">+</span>
                   </summary>
-                  <p className="mb-4 max-w-[60ch] text-[15px] text-ink-soft">{a}</p>
+                  <p className="mb-4 max-w-[60ch] text-[16px] text-ink-soft">{a}</p>
                 </details>
               ))}
             </div>

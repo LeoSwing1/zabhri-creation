@@ -59,7 +59,7 @@ export default function DispatchPanel({
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-serif text-[19px]">Dispatch</h2>
         {dispatched && !edit && (
-          <button type="button" onClick={() => setEdit(true)} className="text-[13px] underline underline-offset-4 hover:text-kesari">
+          <button type="button" onClick={() => setEdit(true)} className="text-[14px] underline underline-offset-4 hover:text-kesari">
             change
           </button>
         )}
@@ -67,7 +67,7 @@ export default function DispatchPanel({
 
       {dispatched && !edit ? (
         <>
-          <dl className="grid gap-2.5 text-[14.5px]">
+          <dl className="grid gap-2.5 text-[15.5px]">
             <div className="flex gap-3">
               <dt className="w-[110px] shrink-0 text-ink-soft">Courier</dt>
               <dd className="m-0">{courier}</dd>
@@ -106,13 +106,13 @@ export default function DispatchPanel({
             )}
           </div>
 
-          <p className="mt-4 text-[12.5px] text-ink-soft">
+          <p className="mt-4 text-[13px] text-ink-soft">
             The customer was emailed the tracking link when this was saved.
           </p>
         </>
       ) : (
         <form onSubmit={submit}>
-          <p className="mb-4 text-[14px] text-ink-soft">
+          <p className="mb-4 text-[15px] text-ink-soft">
             Saving this marks the order shipped and emails the customer the tracking link.
           </p>
 
@@ -137,7 +137,7 @@ export default function DispatchPanel({
           </label>
 
           {error && (
-            <p role="alert" className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2 pl-3 text-[13.5px]">
+            <p role="alert" className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2 pl-3 text-[14.5px]">
               {error}
             </p>
           )}

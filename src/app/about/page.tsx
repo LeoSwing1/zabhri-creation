@@ -15,7 +15,7 @@ export default function AboutPage() {
     <>
       <section className="bg-night py-[70px] text-[#EDEFF6] max-[860px]:py-12">
         <div className="shell max-w-[720px]">
-          <p className="mb-5 text-[12px] uppercase tracking-[0.2em] text-gold">Our workshop</p>
+          <p className="mb-5 text-[12.5px] uppercase tracking-[0.2em] text-gold">Our workshop</p>
           <h1 className="font-serif text-[clamp(30px,3.8vw,46px)] leading-[1.12] text-white">
             We did not start with a factory.
           </h1>

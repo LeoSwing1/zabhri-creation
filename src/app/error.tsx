@@ -44,7 +44,7 @@ export default function Error({
         </div>
 
         {error.digest && (
-          <p className="mt-7 text-[12px] tracking-[0.04em] text-ink-soft/60">
+          <p className="mt-7 text-[12.5px] tracking-[0.04em] text-ink-soft/60">
             Reference {error.digest}
           </p>
         )}

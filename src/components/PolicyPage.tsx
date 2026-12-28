@@ -21,7 +21,7 @@ export default function PolicyPage({
       <div className="shell max-w-[70ch]">
         <h1 className="text-[clamp(27px,3.1vw,38px)] leading-tight">{title}</h1>
         {intro && <p className="mt-3 text-base text-ink-soft">{intro}</p>}
-        <p className="mt-2 text-[13px] text-ink-soft/70">Last updated {updated}</p>
+        <p className="mt-2 text-[14px] text-ink-soft/70">Last updated {updated}</p>
 
         <div className="zc-prose mt-10">{children}</div>
       </div>

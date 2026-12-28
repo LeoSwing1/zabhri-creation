@@ -95,7 +95,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           </p>
         )}
 
-        <h3 className="font-serif text-[20px] leading-snug max-[620px]:text-[17px]">
+        <h3 className="font-serif text-[20px] leading-snug max-[620px]:text-[18px]">
           <Link href={`/shop/${product.slug}`} className="transition-colors hover:text-rani">
             {product.name_en}
           </Link>
@@ -106,11 +106,11 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
             <>
               <span className="font-serif text-[20px]">{rupee(price!)}</span>
               {mrp && mrp > price! && (
-                <s className="font-sans text-[13px] text-ink-soft/60">{rupee(mrp)}</s>
+                <s className="font-sans text-[14px] text-ink-soft/60">{rupee(mrp)}</s>
               )}
             </>
           ) : (
-            <span className="text-[14px] italic text-ink-soft">Price on request</span>
+            <span className="text-[15px] italic text-ink-soft">Price on request</span>
           )}
           {lowStock && (
             <span className="eyebrow text-rani">Only {variant!.stock} left</span>

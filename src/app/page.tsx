@@ -55,7 +55,7 @@ export default async function HomePage() {
               at a time.
             </h1>
 
-            <p className="mt-7 max-w-[42ch] text-[17px] leading-relaxed text-ink-soft">
+            <p className="mt-7 max-w-[42ch] text-[18px] leading-relaxed text-ink-soft">
               Evil eye bracelets strung bead by bead, and wooden devotional pieces worked and
               painted the same way — all of it out of our own workshop, by a team of women.
             </p>
@@ -64,7 +64,7 @@ export default async function HomePage() {
               <Link href="/shop" className="btn btn-fill">Browse the collection</Link>
               <Link
                 href="/bulk"
-                className="border-b border-night/30 pb-1 text-[13px] font-semibold uppercase tracking-[0.14em] transition-colors hover:border-rani hover:text-rani"
+                className="border-b border-night/30 pb-1 text-[14px] font-semibold uppercase tracking-[0.14em] transition-colors hover:border-rani hover:text-rani"
               >
                 Bulk rates
               </Link>
@@ -94,7 +94,7 @@ export default async function HomePage() {
           ].map(([big, small]) => (
             <div key={big} className="pr-8">
               <p className="font-serif text-[21px]">{big}</p>
-              <p className="mt-1 text-[14px] text-ink-soft">{small}</p>
+              <p className="mt-1 text-[15px] text-ink-soft">{small}</p>
             </div>
           ))}
         </div>
@@ -114,8 +114,8 @@ export default async function HomePage() {
             {categories.map((c) => (
               <Link key={c.slug} href={`/shop?c=${c.slug}`} className="niche">
                 <Ornament name={c.icon} className="mx-auto mb-3.5 h-[62px] w-[62px]" />
-                <span className="block font-serif text-[17px] leading-tight text-gold-lite">{c.name_en}</span>
-                <em className="mt-1 block font-deva text-[12.5px] not-italic text-[#9EA7C2]">{c.name_hi}</em>
+                <span className="block font-serif text-[18px] leading-tight text-gold-lite">{c.name_en}</span>
+                <em className="mt-1 block font-deva text-[13px] not-italic text-[#9EA7C2]">{c.name_hi}</em>
               </Link>
             ))}
           </div>
@@ -157,7 +157,7 @@ export default async function HomePage() {
             ))}
           </div>
           <div>
-            <p className="mb-5 text-[12px] uppercase tracking-[0.2em] text-gold">Our workshop</p>
+            <p className="mb-5 text-[12.5px] uppercase tracking-[0.2em] text-gold">Our workshop</p>
             <h2 className="text-[clamp(26px,3vw,36px)] leading-snug text-white">
               Made by women who were taught the craft here.
             </h2>
@@ -199,7 +199,7 @@ export default async function HomePage() {
             ].map(([qty, who]) => (
               <div key={qty} className="flex items-baseline justify-between gap-4 bg-marble px-6 py-5">
                 <span className="font-serif text-[20px]">{qty}</span>
-                <span className="text-right text-[14px] text-ink-soft">{who}</span>
+                <span className="text-right text-[15px] text-ink-soft">{who}</span>
               </div>
             ))}
           </div>
@@ -212,7 +212,7 @@ export default async function HomePage() {
           {TRUST.map(([h, p]) => (
             <div key={h} className="bg-paper px-[22px] py-[26px]">
               <h3 className="mb-[7px] text-lg leading-snug">{h}</h3>
-              <p className="m-0 text-[14.5px] leading-normal text-ink-soft">{p}</p>
+              <p className="m-0 text-[15.5px] leading-normal text-ink-soft">{p}</p>
             </div>
           ))}
         </div>

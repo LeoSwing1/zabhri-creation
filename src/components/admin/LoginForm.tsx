@@ -32,7 +32,7 @@ function Form() {
     <section className="grid min-h-screen place-items-center bg-night px-4">
       <form onSubmit={submit} className="w-full max-w-[400px] bg-paper p-9">
         <h1 className="font-serif text-[26px]">Admin login</h1>
-        <p className="mt-1.5 font-deva text-[14px] text-mor">श्री श्याम शरणम्</p>
+        <p className="mt-1.5 font-deva text-[15px] text-mor">श्री श्याम शरणम्</p>
 
         <label className="mt-7 block">
           <span className="label">Email</span>
@@ -44,7 +44,7 @@ function Form() {
         </label>
 
         {error && (
-          <p role="alert" className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2 pl-3 text-[14px]">
+          <p role="alert" className="mt-4 border-l-[3px] border-kesari bg-kesari/5 py-2 pl-3 text-[15px]">
             {error}
           </p>
         )}

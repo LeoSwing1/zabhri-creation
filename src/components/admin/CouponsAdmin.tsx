@@ -39,7 +39,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
   return (
     <section className="shell py-10">
       <h1 className="text-[28px]">Discount codes</h1>
-      <p className="mt-2 text-[15px] text-ink-soft">
+      <p className="mt-2 text-[16px] text-ink-soft">
         Checkout par customer code daalta hai. Discount hamesha server par calculate hota hai —
         browser se bheji gayi koi value kabhi nahi maani jati.
       </p>
@@ -101,17 +101,17 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
           </label>
         </div>
 
-        <label className="mt-5 flex items-center gap-2.5 text-[15px]">
+        <label className="mt-5 flex items-center gap-2.5 text-[16px]">
           <input type="checkbox" name="active" defaultChecked className="accent-[#5E0A26]" />
           Abhi chalu rakhein
         </label>
 
         <button type="submit" className="btn btn-fill mt-6">Save code</button>
-        {msg && <p className="mt-3 text-[14px] text-ink-soft">{msg}</p>}
+        {msg && <p className="mt-3 text-[15px] text-ink-soft">{msg}</p>}
       </form>
 
       <div className="mt-10 overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-[15px]">
+        <table className="w-full min-w-[760px] border-collapse text-[16px]">
           <thead>
             <tr className="border-b border-night/15 text-left">
               {['Code', 'Worth', 'Rules', 'Used', 'Window', '', ''].map((h, i) => (
@@ -152,7 +152,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
                       type="button"
                       disabled={pending}
                       onClick={() => start(async () => { await setCouponActive(c.code, !c.active); router.refresh(); })}
-                      className="text-[13px] underline underline-offset-2 hover:text-rani"
+                      className="text-[14px] underline underline-offset-2 hover:text-rani"
                     >
                       {c.active ? 'Turn off' : 'Turn on'}
                     </button>
@@ -160,7 +160,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
                       type="button"
                       disabled={pending}
                       onClick={() => start(async () => { await deleteCoupon(c.code); router.refresh(); })}
-                      className="ml-4 text-[13px] text-kesari underline underline-offset-2"
+                      className="ml-4 text-[14px] text-kesari underline underline-offset-2"
                     >
                       Delete
                     </button>

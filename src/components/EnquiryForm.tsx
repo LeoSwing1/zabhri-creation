@@ -82,7 +82,7 @@ export default function EnquiryForm({
   return (
     <form onSubmit={submit} className="border border-marble-lo bg-white p-7 max-[620px]:p-5">
       <h3 className="font-serif text-[22px]">{heading ?? 'Ask for the price'}</h3>
-      <p className="mt-1.5 max-w-[52ch] text-[14.5px] text-ink-soft">
+      <p className="mt-1.5 max-w-[52ch] text-[15.5px] text-ink-soft">
         {intro ??
           (productName
             ? `Tell us how many ${productName} you need and we'll send the rate.`
@@ -112,7 +112,7 @@ export default function EnquiryForm({
         </label>
         {productName && (
           <div className="flex items-end pb-3">
-            <p className="text-[14px] text-ink-soft">
+            <p className="text-[15px] text-ink-soft">
               Enquiring about <strong className="text-ink">{productName}</strong>
             </p>
           </div>
@@ -136,7 +136,7 @@ export default function EnquiryForm({
       />
 
       {error && (
-        <p role="alert" className="mt-5 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[14px]">
+        <p role="alert" className="mt-5 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[15px]">
           {error}
         </p>
       )}

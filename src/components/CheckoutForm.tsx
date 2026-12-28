@@ -273,8 +273,8 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
                   className="mt-1.5 accent-[#141B38]"
                 />
                 <span>
-                  <strong className="block text-[15px] font-semibold">{title}</strong>
-                  <span className="text-[13.5px] text-ink-soft">{sub}</span>
+                  <strong className="block text-[16px] font-semibold">{title}</strong>
+                  <span className="text-[14.5px] text-ink-soft">{sub}</span>
                 </span>
               </label>
             );
@@ -293,12 +293,12 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
                 <Ornament name={l.icon} className="h-8 w-8" />
               </span>
               <span>
-                <strong className="block text-[14.5px] font-semibold leading-tight">{l.name}</strong>
-                <em className="text-[12.5px] not-italic text-ink-soft">
+                <strong className="block text-[15.5px] font-semibold leading-tight">{l.name}</strong>
+                <em className="text-[13px] not-italic text-ink-soft">
                   {l.variantLabel} · {l.qty} pcs
                 </em>
               </span>
-              <span className="whitespace-nowrap font-serif text-[15px]">{rupee(l.unitPrice * l.qty)}</span>
+              <span className="whitespace-nowrap font-serif text-[16px]">{rupee(l.unitPrice * l.qty)}</span>
             </div>
           ))}
         </div>
@@ -331,11 +331,11 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
                 {codeBusy ? 'Checking…' : 'Apply'}
               </button>
             </div>
-            {codeMsg && <p className="mt-2 text-[13px] text-kesari">{codeMsg}</p>}
+            {codeMsg && <p className="mt-2 text-[14px] text-kesari">{codeMsg}</p>}
           </div>
         )}
 
-        <dl className="mt-6 grid gap-2 border-t border-marble-lo pt-5 text-[15px]">
+        <dl className="mt-6 grid gap-2 border-t border-marble-lo pt-5 text-[16px]">
           <div className="flex justify-between"><dt>Items</dt><dd className="m-0">{rupee(subtotal)}</dd></div>
           {coupon && (
             <div className="flex justify-between text-mor">
@@ -344,7 +344,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
                 <button
                   type="button"
                   onClick={dropCode}
-                  className="text-[12px] underline underline-offset-2 opacity-70 hover:opacity-100"
+                  className="text-[12.5px] underline underline-offset-2 opacity-70 hover:opacity-100"
                 >
                   remove
                 </button>
@@ -357,19 +357,19 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
             <dd className="m-0">{shipping ? rupee(shipping) : <span className="text-mor">Free</span>}</dd>
           </div>
           <div className="mt-2 flex items-baseline justify-between border-t border-marble-lo pt-3">
-            <dt className="text-[17px]">Total</dt>
+            <dt className="text-[18px]">Total</dt>
             <dd className="m-0 font-serif text-[28px]">{rupee(total)}</dd>
           </div>
         </dl>
 
         {shipping > 0 && (
-          <p className="mt-3 text-[13px] text-mor">
+          <p className="mt-3 text-[14px] text-mor">
             Add {rupee(settings.free_ship_above - subtotal)} more for free shipping.
           </p>
         )}
 
         {error && (
-          <p role="alert" className="mt-5 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[14px] text-ink">
+          <p role="alert" className="mt-5 border-l-[3px] border-kesari bg-kesari/5 py-2.5 pl-3 text-[15px] text-ink">
             {error}
           </p>
         )}
@@ -378,7 +378,7 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
           {busy ? 'One moment…' : method === 'cod' ? `Place order — ${rupee(total)}` : `Pay ${rupee(total)}`}
         </button>
 
-        <p className="mt-3.5 text-center text-[12.5px] text-ink-soft">
+        <p className="mt-3.5 text-center text-[13px] text-ink-soft">
           You'll get a confirmation email as soon as we have the order.
         </p>
       </aside>

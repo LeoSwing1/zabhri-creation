@@ -44,22 +44,22 @@ export default async function AdminOrdersPage() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="text-[clamp(24px,2.6vw,32px)]">Orders</h1>
-          <p className="mt-1 text-[15px] text-ink-soft">Newest first · last 100 orders</p>
+          <p className="mt-1 text-[16px] text-ink-soft">Newest first · last 100 orders</p>
         </div>
         <div className="flex gap-8">
           <div>
             <span className="block font-serif text-[26px]">{open}</span>
-            <span className="text-[13px] text-ink-soft">to action</span>
+            <span className="text-[14px] text-ink-soft">to action</span>
           </div>
           <div>
             <span className="block font-serif text-[26px]">{rupee(revenue)}</span>
-            <span className="text-[13px] text-ink-soft">paid, in these 100</span>
+            <span className="text-[14px] text-ink-soft">paid, in these 100</span>
           </div>
         </div>
       </div>
 
       {error && (
-        <p className="border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[14px]">
+        <p className="border-l-[3px] border-kesari bg-kesari/5 py-3 pl-4 text-[15px]">
           Orders did not load. If you are not an admin yet, add your user id to the
           <code>admins</code> table in Supabase.
         </p>
@@ -71,9 +71,9 @@ export default async function AdminOrdersPage() {
         </p>
       ) : (
         <div className="overflow-x-auto border border-marble-lo bg-white">
-          <table className="w-full min-w-[820px] border-collapse text-[14.5px]">
+          <table className="w-full min-w-[820px] border-collapse text-[15.5px]">
             <thead>
-              <tr className="border-b border-marble-lo text-left text-[13px] text-ink-soft">
+              <tr className="border-b border-marble-lo text-left text-[14px] text-ink-soft">
                 <th className="px-4 py-3 font-medium">Order</th>
                 <th className="px-4 py-3 font-medium">Customer</th>
                 <th className="px-4 py-3 font-medium">Ships to</th>
@@ -87,14 +87,14 @@ export default async function AdminOrdersPage() {
               {orders.map((o) => (
                 <tr key={o.id} className="border-b border-marble-lo/70 last:border-0 hover:bg-marble/40">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/orders/${o.id}`} className="font-serif text-[15px] underline-offset-4 hover:underline">
+                    <Link href={`/admin/orders/${o.id}`} className="font-serif text-[16px] underline-offset-4 hover:underline">
                       {o.order_no}
                     </Link>
-                    <span className="block text-[12.5px] text-ink-soft">{dateIN(o.created_at)}</span>
+                    <span className="block text-[13px] text-ink-soft">{dateIN(o.created_at)}</span>
                   </td>
                   <td className="px-4 py-3">
                     {o.customer_name}
-                    <a href={`tel:+91${o.phone}`} className="block text-[12.5px] text-ink-soft hover:text-kesari">
+                    <a href={`tel:+91${o.phone}`} className="block text-[13px] text-ink-soft hover:text-kesari">
                       {o.phone}
                     </a>
                   </td>
@@ -106,9 +106,9 @@ export default async function AdminOrdersPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-sm px-2 py-1 text-[12px] ${STATUS_TONE[o.status]}`}>{o.status}</span>
+                    <span className={`rounded-sm px-2 py-1 text-[12.5px] ${STATUS_TONE[o.status]}`}>{o.status}</span>
                   </td>
-                  <td className="px-4 py-3 text-[13px]">
+                  <td className="px-4 py-3 text-[14px]">
                     {o.awb ? (
                       <>
                         {o.courier}
@@ -118,7 +118,7 @@ export default async function AdminOrdersPage() {
                       <span className="text-ink-soft/60">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right font-serif text-[16px]">{rupee(o.total)}</td>
+                  <td className="px-4 py-3 text-right font-serif text-[17px]">{rupee(o.total)}</td>
                 </tr>
               ))}
             </tbody>

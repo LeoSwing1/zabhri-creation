@@ -7,7 +7,7 @@ import { supabaseBrowser } from '@/lib/supabase-browser';
 export default function SignOut({ email }: { email: string }) {
   const router = useRouter();
   return (
-    <div className="flex items-center gap-3 text-[13.5px] text-[#9EA7C2]">
+    <div className="flex items-center gap-3 text-[14.5px] text-[#9EA7C2]">
       <span className="max-[620px]:hidden">{email}</span>
       <button
         type="button"

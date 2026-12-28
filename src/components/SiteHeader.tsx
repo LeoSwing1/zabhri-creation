@@ -10,6 +10,7 @@ import type { StoreSettings } from '@/lib/types';
 const NAV = [
   { href: '/shop', label: 'Shop' },
   { href: '/shop?c=black-gold', label: 'Black & Gold' },
+  { href: '/devotional', label: 'Devotional' },
   { href: '/bulk', label: 'Bulk Orders' },
   { href: '/about', label: 'Our Workshop' },
   { href: '/help', label: 'Help' },
@@ -24,7 +25,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
   return (
     <>
       {/* ribbon */}
-      <div className="border-b border-night/10 bg-paper text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
+      <div className="border-b border-night/10 bg-paper text-[11.5px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
         <div className="shell flex min-h-9 flex-wrap items-center justify-between gap-y-1 py-2 max-[620px]:justify-center max-[620px]:gap-1 max-[620px]:text-center">
           <span>
             <span className="max-[620px]:hidden">{settings.announcement}</span>
@@ -51,7 +52,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
               className="h-[44px] w-[44px] shrink-0 object-contain max-[620px]:h-[36px] max-[620px]:w-[36px]"
             />
             <span>
-              <span className="block font-serif text-[21px] leading-[1.05] tracking-[0.02em] max-[620px]:whitespace-nowrap max-[620px]:text-[18px]">
+              <span className="block font-serif text-[21px] leading-[1.05] tracking-[0.02em] max-[620px]:whitespace-nowrap max-[620px]:text-[19px]">
                 Zabhri Creations
               </span>
               <span className="eyebrow mt-0.5 text-brand-mark max-[620px]:hidden">Handmade with love</span>
@@ -73,7 +74,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
                 onClick={() => setMenu(false)}
                 className={
                   menu
-                    ? 'border-b border-night/10 py-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink hover:text-rani'
+                    ? 'border-b border-night/10 py-3 text-[12.5px] font-semibold uppercase tracking-[0.16em] text-ink hover:text-rani'
                     : 'border-b border-transparent py-1.5 text-ink-soft transition-colors hover:border-rani hover:text-night'
                 }
               >
@@ -111,7 +112,7 @@ export default function SiteHeader({ settings }: { settings: StoreSettings }) {
               <Ornament name="i-basket" className="h-[21px] w-[21px]" />
               {count > 0 && (
                 <span key={count}
-                  className="pip-in absolute -right-[7px] -top-[7px] min-w-[20px] rounded-full bg-rani px-[5px] text-center font-sans text-[11px] font-semibold leading-[20px] text-white">
+                  className="pip-in absolute -right-[7px] -top-[7px] min-w-[20px] rounded-full bg-rani px-[5px] text-center font-sans text-[11.5px] font-semibold leading-[20px] text-white">
                   {count}
                 </span>
               )}
