@@ -3,6 +3,13 @@ import EnquiryForm from '@/components/EnquiryForm';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import { getSettings } from '@/lib/queries';
 
+// These pages quote the shipping threshold, the flat rate and the shop's own
+// contact details, all of which live in store settings. Fully static they
+// would keep showing whatever was true at build time — a policy page stating
+// a shipping rate the shop no longer charges. Saving settings in admin
+// revalidates them immediately; this is the safety net.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'Bulk and wholesale — bracelets and devotional décor',
   description:

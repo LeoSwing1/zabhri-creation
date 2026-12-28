@@ -3,6 +3,13 @@ import Link from 'next/link';
 import { getSettings } from '@/lib/queries';
 import EnquiryForm from '@/components/EnquiryForm';
 
+// These pages quote the shipping threshold, the flat rate and the shop's own
+// contact details, all of which live in store settings. Fully static they
+// would keep showing whatever was true at build time — a policy page stating
+// a shipping rate the shop no longer charges. Saving settings in admin
+// revalidates them immediately; this is the safety net.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'Contact us',
   description: 'Reach Zabhri Creations — phone, WhatsApp for bulk, and where the workshop is.',
@@ -43,6 +50,14 @@ export default async function ContactPage() {
               href: '/track',
               note: 'Order number and the phone number you ordered with is all it takes.',
             },
+            ...(s.store_email
+              ? [{
+                  head: 'Email',
+                  lines: [s.store_email],
+                  href: `mailto:${s.store_email}`,
+                  note: 'For anything that needs a record — invoices, bulk quotes, returns.',
+                }]
+              : []),
             {
               head: 'Bulk & wholesale',
               lines: ['Send your quantities'],

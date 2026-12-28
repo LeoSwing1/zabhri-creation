@@ -47,6 +47,8 @@ export default function SettingsForm({ settings }: { settings: StoreSettings }) 
             <input name="whatsapp_number" className="field" defaultValue={settings.whatsapp_number} placeholder="919876543210" required /></label>
           <label><span className="label">Phone number <span className="text-ink-soft/70">(site par dikhega)</span></span>
             <input name="store_phone" className="field" defaultValue={settings.store_phone} required /></label>
+          <label><span className="label">Store email <span className="text-ink-soft/70">(shown to customers)</span></span>
+            <input name="store_email" type="email" className="field" defaultValue={settings.store_email} placeholder="orders@yourdomain.com" /></label>
 
           <label className="col-span-2 max-[620px]:col-span-1"><span className="label">Upar ki patti ka message</span>
             <input name="announcement" className="field" defaultValue={settings.announcement} /></label>

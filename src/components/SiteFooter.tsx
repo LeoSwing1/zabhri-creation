@@ -67,7 +67,17 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
           <h4 className="mb-4 font-serif text-[18px] tracking-[0.03em] text-white">Contact</h4>
           <ul className="grid gap-2.5">
             <li><a href={`tel:${tel}`} className="hover:text-gold-lite">{settings.store_phone}</a></li>
-            <li><a href="mailto:orders@zabhricreations.com" className="hover:text-gold-lite">orders@zabhricreations.com</a></li>
+            {/* Shown only once a real inbox exists. Printing an address that
+                nobody reads is worse than printing none: the customer writes,
+                it bounces, and they assume the shop is dead. */}
+            {settings.store_email && (
+              <li>
+                <a href={`mailto:${settings.store_email}`} className="hover:text-gold-lite">
+                  {settings.store_email}
+                </a>
+              </li>
+            )}
+            <li><Link href="/contact" className="hover:text-gold-lite">Contact us</Link></li>
             <li>Available on Amazon</li>
             <li>Mon–Sat · 10am – 7pm</li>
           </ul>

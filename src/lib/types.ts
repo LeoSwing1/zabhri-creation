@@ -20,7 +20,7 @@ export type Product = {
 export type StoreSettings = {
   id: number; free_ship_above: number; ship_flat: number;
   cod_enabled: boolean; cod_max: number;
-  whatsapp_number: string; store_phone: string; announcement: string;
+  whatsapp_number: string; store_phone: string; store_email: string; announcement: string;
 };
 
 /** What the customer asked for on a personalised piece. Free text, trimmed. */

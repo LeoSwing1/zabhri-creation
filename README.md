@@ -470,6 +470,30 @@ from both the hand-typed and the Shiprocket route.
 Like email, it is best-effort: a WhatsApp failure never fails an order that
 has already been paid for.
 
+## The shop's own email
+
+Set it in Admin → Settings once the business inbox exists. Until then it is
+blank, and every place that would show it renders nothing — the contact page
+card, the footer line, and the closing paragraph of each policy.
+
+That is deliberate. Printing an address nobody reads is worse than printing
+none: the customer writes, it bounces, and they conclude the shop is dead. The
+footer previously carried a hard-coded address that did not exist yet.
+
+Run `supabase/migration-store-email.sql` on an existing database.
+
+### Pages that quote settings revalidate
+
+The policy pages state the free-shipping threshold, the flat rate and the
+shop's contact details, all of which live in store settings. Fully static they
+would keep showing whatever was true at the last build — a policy page quoting
+a shipping rate the shop no longer charges, which is a published commitment
+rather than a cosmetic slip.
+
+Saving settings in admin calls `revalidatePath('/', 'layout')`, so changes
+appear at once; the five-minute `revalidate` on those pages is the safety net
+behind it.
+
 ## Still to come
 
 - **Devotional décor** — their own banners advertise it and the workshop photos show Khatu Shyam

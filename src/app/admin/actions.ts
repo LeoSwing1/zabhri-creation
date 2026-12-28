@@ -151,6 +151,7 @@ export async function saveSettings(form: FormData): Promise<Result> {
       cod_enabled: form.get('cod_enabled') === 'on',
       whatsapp_number: whatsapp,
       store_phone: String(form.get('store_phone') ?? '').trim(),
+      store_email: String(form.get('store_email') ?? '').trim().toLowerCase(),
       announcement: String(form.get('announcement') ?? '').trim(),
       updated_at: new Date().toISOString(),
     })

@@ -5,6 +5,9 @@ import ProductCard from '@/components/ProductCard';
 import { getCategories, getFeatured, getProducts, getSettings } from '@/lib/queries';
 import { BRAND_IMAGES } from '@/lib/fallback';
 
+// the homepage shows the free-shipping threshold from settings
+export const revalidate = 300;
+
 const TRUST = [
   ['Made by hand, not by machine', 'Every piece is finished by hand in our own workshop — beads strung one at a time, wood worked and painted the same way.'],
   ['Made by our own team', 'A team of women we trained ourselves. No middlemen, no reselling — the people who make it are the people we pay.'],

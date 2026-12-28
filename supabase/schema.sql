@@ -174,6 +174,7 @@ create table if not exists store_settings (
   cod_max          int  not null default 5000,
   whatsapp_number  text not null default '919999758527',
   store_phone      text not null default '+91 99997 58527',
+  store_email      text not null default '',
   announcement     text not null default 'Handmade in our own workshop · Bulk orders welcome',
   updated_at       timestamptz not null default now()
 );

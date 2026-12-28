@@ -17,6 +17,11 @@ export const FALLBACK_SETTINGS: StoreSettings = {
   cod_max: 5000,
   whatsapp_number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '919999758527',
   store_phone: process.env.NEXT_PUBLIC_STORE_PHONE ?? '+91 99997 58527',
+  // blank until the business email exists; nothing shows an empty address
+  // STORE_EMAIL first: NEXT_PUBLIC_* is inlined at build time, so a value set
+  // afterwards on the host would never appear. In production this comes from
+  // the database anyway, set on the admin Settings page.
+  store_email: process.env.STORE_EMAIL ?? process.env.NEXT_PUBLIC_STORE_EMAIL ?? '',
   announcement: 'Handmade in our own workshop · Bulk orders welcome',
 };
 
