@@ -1,6 +1,6 @@
 # Zabhri Creations — custom e-commerce
 
-Handmade evil eye bracelets. Next.js 15 + Supabase + Razorpay + Brevo, deployed on Cloudflare.
+Handmade evil eye bracelets and wooden devotional décor. Next.js 15 + Supabase + Razorpay + Brevo.
 
 Runs out of the box in **demo mode** with the real catalogue and photos, so the site can be shown
 to the client before any account exists. Wire the services in and it switches over automatically.
@@ -20,18 +20,24 @@ validated but not saved. Everything else — cart, filters, gallery, WhatsApp �
 
 ---
 
-## 2. Price on request
+## 2. Products without a price
 
-Every product currently ships with **no price**. The storefront shows "Price on request" and the
-button becomes **Enquire** instead of **Add to basket**. The enquiry form saves to the database and
-emails the shop.
+A product with no price is not broken — it falls back to **"Price on request"**, and its button
+becomes **Enquire** instead of **Add to basket**. The enquiry saves to the database and emails
+the shop.
 
-**To switch a product to live selling, enter a price.** That is the whole change — Admin → Products
-→ edit → Price. The card, the product page, the cart and checkout all follow automatically. Leave
-the price empty again and it goes back to enquiry-only.
+This matters because of how the two data sources differ:
 
-The server re-prices every cart line from the catalogue before taking payment, so a product with no
-price cannot be bought even if someone crafts the request by hand.
+- **Demo mode** (no Supabase configured) carries demo rates, so the whole shop works end to end
+  the moment you run it.
+- **`supabase/seed.sql` deliberately leaves every price null**, so a real store never goes live
+  quoting invented numbers. Re-running the seed does not overwrite prices you have entered.
+
+**To put a product on sale, enter a price:** Admin → Products → edit → Price. The card, product
+page, cart and checkout all follow. Clear it and the product returns to enquiry-only.
+
+The server re-prices every cart line from the catalogue before taking payment, so a product with
+no price cannot be bought even if someone crafts the request by hand.
 
 ---
 
@@ -100,8 +106,8 @@ How the flow works:
 4. `POST /api/razorpay/verify` checks the HMAC signature with a constant-time compare before the
    order is marked `paid` and the confirmation email goes out.
 
-This talks to Razorpay over plain `fetch` and signs with Web Crypto — no Node-only APIs — so it runs
-on Cloudflare Workers as well as Node.
+This talks to Razorpay over plain `fetch` and signs with Web Crypto rather than Node's `crypto`,
+so it runs unchanged on any runtime — Node, an edge worker, or a managed Node host.
 
 **Worth adding before heavy traffic:** a `payment.captured` webhook. Today the order is confirmed
 from the browser callback; if a customer closes the tab right after paying, the order stays `unpaid`
@@ -109,37 +115,67 @@ until someone marks it in the admin.
 
 ---
 
-## 6. Deploy to Cloudflare
+## 6. Deploy
 
-Built for Cloudflare Workers through OpenNext.
+The app needs a **Node runtime**. It is not a folder of files you upload over FTP, and it does
+not run on PHP shared hosting. There are two supported targets.
 
-```bash
-npx wrangler login
-npm run deploy          # builds and deploys
-npm run preview         # builds and runs the Workers runtime locally
-```
+### Hostinger (Node.js web app)
 
-Secrets are **not** kept in `wrangler.jsonc`:
+Requires a plan that runs Node: **Business / Unlimited**, any **Cloud** plan, or a **VPS**.
+The cheapest Premium plan cannot run this, and neither can plain FTP + MySQL hosting.
 
 ```bash
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-npx wrangler secret put RAZORPAY_KEY_SECRET
-npx wrangler secret put BREVO_API_KEY
+npm run build:standalone      # STANDALONE=1 next build
 ```
 
-The public `NEXT_PUBLIC_*` values are build-time, so set them in the Cloudflare dashboard
-(Workers → Settings → Variables) or in `.env.local` before building.
+That writes a self-contained server to `.next/standalone/`. Two directories are **not** copied
+into it by Next.js and must be moved by hand, or the site boots with no CSS and no images:
 
-Then point the domain: Cloudflare → Workers → the worker → **Custom Domains** → add
-`zabhricreations.com` and `www`. SSL is issued automatically.
+```bash
+cp -r .next/static  .next/standalone/.next/static
+cp -r public        .next/standalone/public
+```
 
-Set `NEXT_PUBLIC_SITE_URL` to the live domain so canonical URLs and Open Graph tags are right.
+In hPanel → **Websites → Node.js app**: Node 20 or 22, start file `server.js`, and set every
+variable from `.env.example` under the app's Environment Variables. The app reads `PORT` from
+the environment, so do not hard-code it.
 
-> Not verified from here: the Cloudflare build and deploy were configured but could not be run in
-> the environment this was built in. The first `npm run deploy` should be done with someone watching.
-> The dispatch flow, `/track` and stock claiming were built and type-checked but need a live
-> Supabase to exercise end to end — place one test order, let it take stock, ship it and cancel
-> another before handing the admin to the client.
+Nothing else moves. **The database stays on Supabase** — the MySQL database and phpMyAdmin that
+come with the hosting plan are not used by this app and never will be. Postgres row-level
+security and the stock-claiming functions have no MySQL equivalent.
+
+### Vercel
+
+Connect the GitHub repo, set the same variables in Project → Settings → Environment Variables,
+and every push to `main` deploys. This is where the site runs today.
+
+### The nightly sweep
+
+`vercel.json` schedules `/api/cron/release-stale` once a day. **That file only works on Vercel.**
+On Hostinger, create a cron job in hPanel instead:
+
+```
+curl -s -H "x-cron-secret: $CRON_SECRET" https://yourdomain.com/api/cron/release-stale
+```
+
+Either way it is a safety net rather than a dependency — the same sweep also runs inline when an
+order is placed, so a missed cron delays stock release, it does not lose it.
+
+### Pointing the domain
+
+Take the exact records from the host you chose — on Vercel, Project → Settings → Domains shows
+them, and the CNAME value is per-project, so do not copy one from another site. Add the apex and
+`www`. SSL is issued automatically once DNS resolves.
+
+Set `NEXT_PUBLIC_SITE_URL` to the live domain, or canonical URLs, the sitemap and the Open Graph
+tags will all point at the wrong place.
+
+> Not verified from here: a real deploy on either host. The standalone build was produced and
+> booted in this environment and serves `/` and `/shop`, but the first deploy should be done with
+> someone watching. The dispatch flow, `/track` and stock claiming were built and type-checked but
+> need a live Supabase to exercise end to end — place one test order, let it take stock, ship it,
+> and cancel another before handing the admin to the client.
 
 ---
 

@@ -28,7 +28,6 @@ const config: Config = {
       },
       fontFamily: {
         serif: ['var(--font-marcellus)', 'Georgia', 'serif'],
-        deva: ['var(--font-tiro)', 'Georgia', 'serif'],
         sans: ['var(--font-karla)', 'system-ui', 'sans-serif'],
       },
       borderRadius: { niche: '120px 120px 4px 4px' },

@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import '@fontsource/marcellus/400.css';
-import '@fontsource/tiro-devanagari-hindi/devanagari-400.css';
-import '@fontsource/tiro-devanagari-hindi/latin-400.css';
 import '@fontsource/karla/400.css';
 import '@fontsource/karla/500.css';
 import '@fontsource/karla/600.css';
