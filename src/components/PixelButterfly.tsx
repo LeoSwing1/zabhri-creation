@@ -1,13 +1,22 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { MARK_POINTS, MARK_LUM, MARK_ASPECT } from '@/lib/markPoints';
+import { markPoints, MARK_COLOURS, MARK_ASPECT } from '@/lib/markPoints';
+
+/** Brightness steps. Alpha varies per point, but canvas makes you pay for every
+ *  fillStyle change, so points are bucketed and each bucket drawn as one path. */
+const STEPS = 5;
 
 /**
  * A background of drifting pixels that gather into the butterfly, hold, and
  * scatter again.
  *
  * Sits behind the hero at low opacity — it is texture, not a thing to look at.
+ *
+ * Colour follows distance from the centre: gold at the core, crimson through
+ * the wings, maroon at the rim, with occasional evil-eye blue. Those are the
+ * bead colours Zabhri actually strings, so the mark reads as if it were made
+ * from her own stock rather than tinted for decoration.
  *
  * Written to cost almost nothing when nobody is watching: the loop stops when
  * the section scrolls out of view and when the tab is hidden, and it never
@@ -16,18 +25,25 @@ import { MARK_POINTS, MARK_LUM, MARK_ASPECT } from '@/lib/markPoints';
  */
 export default function PixelButterfly({
   className = '',
-  /** Where the mark sits in the canvas, 0..1. Default is left of centre, so
-      it falls in the open space beside the headline rather than behind the
-      product photograph. */
+  /** Where the mark sits in the canvas, 0..1. */
   cx = 0.27,
   cy = 0.5,
   /** The mark's height as a fraction of the shorter side. */
   scale = 0.86,
+  /** Narrow screens stack the hero into a much taller box, so the same cy
+      lands somewhere completely different — usually behind the photograph,
+      well below the fold. These place it for that layout instead. */
+  cxSm = cx,
+  cySm = cy,
+  scaleSm = scale,
 }: {
   className?: string;
   cx?: number;
   cy?: number;
   scale?: number;
+  cxSm?: number;
+  cySm?: number;
+  scaleSm?: number;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
@@ -47,13 +63,29 @@ export default function PixelButterfly({
       hx: number; hy: number;        // where it belongs in the butterfly
       x: number; y: number;          // where it is
       sx: number; sy: number;        // where it drifts to when scattered
-      lum: number;
+      bucket: number;                // colour × brightness
       phase: number;
     };
+
+    const cloud = markPoints();
+
+    /** fillStyle strings, built once: one per colour per brightness step. */
+    const styles: string[] = [];
+    for (let c = 0; c < MARK_COLOURS.length; c++) {
+      const hex = MARK_COLOURS[c];
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      for (let s = 0; s < STEPS; s++) {
+        const lum = (s + 0.5) / STEPS;
+        styles[c * STEPS + s] = `rgba(${r},${g},${b},${(0.34 + lum * 0.46).toFixed(3)})`;
+      }
+    }
 
     let parts: P[] = [];
     let w = 0;
     let h = 0;
+    let dot = 2;
     let raf = 0;
     let t0 = 0;
     let running = false;
@@ -66,31 +98,38 @@ export default function PixelButterfly({
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const size = Math.min(w, h) * scale;
+      const sm = w < 860;
+      const size = Math.min(w, h) * (sm ? scaleSm : scale);
       const mw = size * MARK_ASPECT;
-      const ox = w * cx - mw / 2;
-      const oy = h * cy - size / 2;
+      const ox = w * (sm ? cxSm : cx) - mw / 2;
+      const oy = h * (sm ? cySm : cy) - size / 2;
+
+      // Keep each speck the same share of the mark at every width, so the
+      // grain looks the same on a phone as on a desktop.
+      dot = Math.max(1.4, size * 0.0065);
 
       // A phone paints this on a weaker GPU and a smaller canvas, where half
       // the points read the same. Most of this shop's traffic is on one.
-      const step = w < 860 ? 2 : 1;
-      const src = step === 1 ? MARK_POINTS : MARK_POINTS.filter((_, i) => i % step === 0);
+      const step = sm ? 2 : 1;
 
-      parts = src.map(([px, py], i) => {
-        const hx = ox + px * mw;
-        const hy = oy + py * size;
-        const ang = (i / src.length) * Math.PI * 2;
+      parts = [];
+      for (let i = 0; i < cloud.length; i += step) {
+        const p = cloud[i];
+        const hx = ox + p.x * mw;
+        const hy = oy + p.y * size;
+        const ang = (i / cloud.length) * Math.PI * 2;
         const far = size * (0.75 + ((i * 37) % 60) / 100);
-        return {
+        const s = Math.min(STEPS - 1, Math.floor(p.lum * STEPS));
+        parts.push({
           hx, hy,
           x: hx + Math.cos(ang) * far,
           y: hy + Math.sin(ang) * far,
           sx: hx + Math.cos(ang) * far,
           sy: hy + Math.sin(ang) * far,
-          lum: MARK_LUM[i * step] ?? 0.5,
+          bucket: p.c * STEPS + s,
           phase: (i % 23) / 23,
-        };
-      });
+        });
+      }
     };
 
     /** 0 → scattered, 1 → assembled. One slow breath in and out. */
@@ -106,24 +145,40 @@ export default function PixelButterfly({
       return 1 - k * k * (3 - 2 * k);
     };
 
+    const paths: (Path2D | null)[] = new Array(styles.length).fill(null);
+
     const draw = (ms: number) => {
       if (!t0) t0 = ms;
       const el = ms - t0;
-      const g = calm?.matches ? 1 : gather(el);
+      const still = !!calm?.matches;
+      const g = still ? 1 : gather(el);
 
       ctx.clearRect(0, 0, w, h);
+      // The whole mark fades with the gather, so it rides on globalAlpha
+      // instead of being multiplied into every point's colour.
+      ctx.globalAlpha = 0.25 + g * 0.75;
+
+      paths.fill(null);
 
       for (const p of parts) {
         // a slow wander, so even the held shape is never quite still
-        const wob = calm?.matches ? 0 : Math.sin(el / 1400 + p.phase * 6.28) * 2.2;
+        const wob = still ? 0 : Math.sin(el / 1400 + p.phase * 6.28) * 2.2;
         p.x = p.sx + (p.hx - p.sx) * g + wob * (1 - g * 0.7);
         p.y = p.sy + (p.hy - p.sy) * g + wob * 0.6;
 
-        const alpha = (0.30 + p.lum * 0.42) * (0.25 + g * 0.75);
-        // the mark's own crimson, kept faint
-        ctx.fillStyle = `rgba(200, 8, 80, ${alpha.toFixed(3)})`;
-        ctx.fillRect(p.x, p.y, 2.4, 2.4);
+        let path = paths[p.bucket];
+        if (!path) path = paths[p.bucket] = new Path2D();
+        path.rect(p.x, p.y, dot, dot);
       }
+
+      for (let i = 0; i < paths.length; i++) {
+        const path = paths[i];
+        if (!path) continue;
+        ctx.fillStyle = styles[i];
+        ctx.fill(path);
+      }
+
+      ctx.globalAlpha = 1;
 
       if (running) raf = requestAnimationFrame(draw);
     };
@@ -183,7 +238,7 @@ export default function PixelButterfly({
       window.removeEventListener('resize', onResize);
       window.clearTimeout(resizeTimer);
     };
-  }, [cx, cy, scale]);
+  }, [cx, cy, scale, cxSm, cySm, scaleSm]);
 
   return (
     <canvas

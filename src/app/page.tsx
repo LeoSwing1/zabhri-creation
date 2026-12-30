@@ -46,10 +46,13 @@ export default async function HomePage() {
             through movement rather than contrast. Texture that makes a headline
             harder to read has stopped being texture. */}
         <PixelButterfly
-          className="opacity-[0.38] max-[860px]:opacity-[0.22]"
-          cx={0.31}
-          cy={0.5}
-          scale={0.78}
+          className="opacity-[0.82] max-[860px]:opacity-[0.4]"
+          cx={0.36}
+          cy={0.54}
+          scale={0.62}
+          cxSm={0.68}
+          cySm={0.155}
+          scaleSm={0.46}
         />
 
         <div className="shell relative z-10 grid grid-cols-[1fr_1.05fr] items-center gap-[70px] max-[860px]:grid-cols-1 max-[860px]:gap-10">
@@ -125,7 +128,6 @@ export default async function HomePage() {
               <Link key={c.slug} href={`/shop?c=${c.slug}`} className="niche">
                 <Ornament name={c.icon} className="mx-auto mb-3.5 h-[62px] w-[62px]" />
                 <span className="block font-serif text-[18px] leading-tight text-gold-lite">{c.name_en}</span>
-                <em className="mt-1 block font-deva text-[13px] not-italic text-[#9EA7C2]">{c.name_hi}</em>
               </Link>
             ))}
           </div>
