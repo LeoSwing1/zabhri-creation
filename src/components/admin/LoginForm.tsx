@@ -19,7 +19,7 @@ function Form() {
     setError(null);
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email, password });
     if (error) {
-      setError('Email ya password galat hai.');
+      setError('That email or password is not correct.');
       setBusy(false);
       return;
     }
@@ -32,7 +32,6 @@ function Form() {
     <section className="grid min-h-screen place-items-center bg-night px-4">
       <form onSubmit={submit} className="w-full max-w-[400px] bg-paper p-9">
         <h1 className="font-serif text-[26px]">Admin login</h1>
-        <p className="mt-1.5 font-deva text-[15px] text-mor">श्री श्याम शरणम्</p>
 
         <label className="mt-7 block">
           <span className="label">Email</span>

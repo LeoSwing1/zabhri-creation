@@ -27,11 +27,11 @@ export const metadata: Metadata = {
   description:
     'Handmade evil eye bracelets and wooden devotional décor, made in our own workshop by a team of women. Retail and bulk, delivered across India.',
   keywords: [
-    'evil eye bracelet', 'nazar bracelet', 'black gold evil eye bracelet',
+    'evil eye bracelet', 'evil eye bracelet India', 'black gold evil eye bracelet',
     'evil eye bracelet manufacturer', 'handmade bracelets India',
-    'bulk evil eye bracelets', 'nazar suraksha bracelet',
-    'devotional decor', 'wooden mandir', 'Khatu Shyam frame',
-    'puja items handmade', 'wooden pooja decor India',
+    'bulk evil eye bracelets', 'protection bracelet',
+    'devotional decor', 'wooden temple decor', 'devotional wall frames',
+    'handmade prayer decor', 'wooden devotional decor India',
   ],
   openGraph: {
     type: 'website',

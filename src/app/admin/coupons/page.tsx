@@ -10,8 +10,8 @@ export default async function AdminCouponsPage() {
       <section className="shell max-w-[620px] py-24">
         <h1 className="text-[28px]">Database not connected</h1>
         <p className="mt-4 text-ink-soft">
-          Codes Supabase mein rehte hain. Keys daalkar{' '}
-          <code className="bg-marble px-1.5 py-0.5">supabase/migration-coupons.sql</code> chala dein.
+          Codes live in Supabase. Add your keys, then run{' '}
+          <code className="bg-marble px-1.5 py-0.5">supabase/migration-coupons.sql</code>.
         </p>
       </section>
     );

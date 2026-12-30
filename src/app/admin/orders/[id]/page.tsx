@@ -42,7 +42,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           <p className="mt-1 text-[15px] text-ink-soft">{dateIN(order.created_at)}</p>
         </div>
         <a href={`https://wa.me/91${order.phone}?text=${waText}`} target="_blank" rel="noopener" className="btn btn-wa">
-          Customer ko WhatsApp karein
+          Message the customer on WhatsApp
         </a>
       </div>
 

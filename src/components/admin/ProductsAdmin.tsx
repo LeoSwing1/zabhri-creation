@@ -63,10 +63,8 @@ export default function ProductsAdmin({
           <input type="hidden" name="id" defaultValue={p?.id ?? ''} />
 
           <div className="grid grid-cols-2 gap-4 max-[620px]:grid-cols-1">
-            <label><span className="label">Name (English)</span>
+            <label><span className="label">Name</span>
               <input name="name_en" className="field" defaultValue={p?.name_en ?? ''} required /></label>
-            <label><span className="label">Name (Hindi)</span>
-              <input name="name_hi" className="field" defaultValue={p?.name_hi ?? ''} /></label>
 
             <label><span className="label">Slug <span className="text-ink-soft/70">(leave empty to build it from the name)</span></span>
               <input name="slug" className="field" defaultValue={p?.slug ?? ''} /></label>
@@ -167,7 +165,6 @@ export default function ProductsAdmin({
                     </span>
                     <span>
                       <strong className="block font-semibold">{pr.name_en}</strong>
-                      <span className="font-deva text-[14px] text-mor">{pr.name_hi}</span>
                     </span>
                   </div>
                 </td>

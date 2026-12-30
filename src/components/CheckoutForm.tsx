@@ -360,9 +360,9 @@ export default function CheckoutForm({ settings }: { settings: StoreSettings }) 
             className="mt-1 accent-[#98003E]"
           />
           <span>
-            Order updates mujhe WhatsApp par bhejein
+            Send me order updates on WhatsApp
             <span className="block text-[14px] text-ink-soft">
-              Confirmation aur dispatch ki tracking — bas itna, koi promotion nahi.
+              Order confirmation and dispatch tracking only — no promotional messages.
             </span>
           </span>
         </label>

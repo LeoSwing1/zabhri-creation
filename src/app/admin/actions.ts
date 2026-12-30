@@ -18,13 +18,13 @@ async function asAdmin() {
   return sb;
 }
 
-const DENIED = { ok: false as const, error: 'Aapke paas permission nahi hai.' };
+const DENIED = { ok: false as const, error: 'You do not have permission to do that.' };
 
 export async function setOrderStatus(orderId: string, status: string): Promise<Result> {
   const sb = await asAdmin();
   if (!sb) return DENIED;
   const allowed = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
-  if (!allowed.includes(status)) return { ok: false, error: 'Status galat hai.' };
+  if (!allowed.includes(status)) return { ok: false, error: 'That status is not valid.' };
 
   const { data: before } = await sb.from('orders').select('status').eq('id', orderId).single();
 
@@ -48,10 +48,10 @@ export async function setPaymentStatus(orderId: string, payment_status: string):
   const sb = await asAdmin();
   if (!sb) return DENIED;
   const allowed = ['unpaid', 'paid', 'refunded', 'failed'];
-  if (!allowed.includes(payment_status)) return { ok: false, error: 'Status galat hai.' };
+  if (!allowed.includes(payment_status)) return { ok: false, error: 'That status is not valid.' };
 
   const { error } = await sb.from('orders').update({ payment_status }).eq('id', orderId);
-  if (error) return { ok: false, error: 'Update nahi hua.' };
+  if (error) return { ok: false, error: 'Could not save the update.' };
   revalidatePath('/admin');
   revalidatePath(`/admin/orders/${orderId}`);
   return { ok: true };
@@ -66,9 +66,9 @@ export async function saveProduct(form: FormData): Promise<Result> {
   const price = Number(form.get('price'));
   const mrp = Number(form.get('mrp'));
 
-  if (name_en.length < 2) return { ok: false, error: 'Product ka naam likhein.' };
-  if (!Number.isFinite(price) || price < 1) return { ok: false, error: 'Price galat hai.' };
-  if (!Number.isFinite(mrp) || mrp < price) return { ok: false, error: 'MRP price se kam nahi ho sakta.' };
+  if (name_en.length < 2) return { ok: false, error: 'Enter a product name.' };
+  if (!Number.isFinite(price) || price < 1) return { ok: false, error: 'Enter a valid price.' };
+  if (!Number.isFinite(mrp) || mrp < price) return { ok: false, error: 'MRP cannot be lower than the price.' };
 
   const images = String(form.get('images') ?? '')
     .split(/[\n,]/)
@@ -101,7 +101,7 @@ export async function saveProduct(form: FormData): Promise<Result> {
   if (error) {
     return {
       ok: false,
-      error: error.code === '23505' ? 'Ye slug pehle se hai — doosra slug dein.' : 'Save nahi hua.',
+      error: error.code === '23505' ? 'That slug is already taken — choose another.' : 'Could not save.',
     };
   }
 
@@ -115,7 +115,7 @@ export async function setProductActive(id: string, is_active: boolean): Promise<
   const sb = await asAdmin();
   if (!sb) return DENIED;
   const { error } = await sb.from('products').update({ is_active }).eq('id', id);
-  if (error) return { ok: false, error: 'Update nahi hua.' };
+  if (error) return { ok: false, error: 'Could not save the update.' };
   revalidatePath('/admin/products');
   revalidatePath('/shop');
   return { ok: true };
@@ -136,10 +136,10 @@ export async function saveSettings(form: FormData): Promise<Result> {
   const whatsapp = String(form.get('whatsapp_number') ?? '').replace(/[^\d]/g, '');
 
   if (free_ship_above === null || ship_flat === null || cod_max === null) {
-    return { ok: false, error: 'Numbers galat hain.' };
+    return { ok: false, error: 'Those numbers are not valid.' };
   }
   if (whatsapp.length < 10 || whatsapp.length > 15) {
-    return { ok: false, error: 'WhatsApp number country code ke saath likhein, jaise 919876543210.' };
+    return { ok: false, error: 'Write the WhatsApp number with its country code, like 919876543210.' };
   }
 
   const { error } = await sb
@@ -157,7 +157,7 @@ export async function saveSettings(form: FormData): Promise<Result> {
     })
     .eq('id', 1);
 
-  if (error) return { ok: false, error: 'Save nahi hua.' };
+  if (error) return { ok: false, error: 'Could not save.' };
   revalidatePath('/', 'layout');
   return { ok: true };
 }
@@ -327,7 +327,7 @@ export async function saveCoupon(form: FormData): Promise<Result> {
 
   const code = String(form.get('code') ?? '').trim().toUpperCase().replace(/\s+/g, '');
   if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
-    return { ok: false, error: 'Code 3-32 characters ka ho — sirf A-Z, 0-9, - aur _.' };
+    return { ok: false, error: 'Code must be 3-32 characters — only A-Z, 0-9, - and _.' };
   }
 
   const kind = form.get('kind') === 'flat' ? 'flat' : 'percent';
@@ -341,7 +341,7 @@ export async function saveCoupon(form: FormData): Promise<Result> {
   const value = num('value');
   if (value === null || value < 1) return { ok: false, error: 'Value daalein.' };
   if (kind === 'percent' && value > 90) {
-    return { ok: false, error: 'Percent 90 se zyada nahi — iske baad order lagbhag muft ho jata hai.' };
+    return { ok: false, error: 'Discount cannot go above 90% — beyond that the order is nearly free.' };
   }
 
   const when = (k: string) => {
@@ -363,7 +363,7 @@ export async function saveCoupon(form: FormData): Promise<Result> {
     },
     { onConflict: 'code' }
   );
-  if (error) return { ok: false, error: 'Save nahi hua.' };
+  if (error) return { ok: false, error: 'Could not save.' };
 
   revalidatePath('/admin/coupons');
   return { ok: true };
@@ -373,7 +373,7 @@ export async function setCouponActive(code: string, active: boolean): Promise<Re
   const sb = await asAdmin();
   if (!sb) return DENIED;
   const { error } = await sb.from('coupons').update({ active }).eq('code', code);
-  if (error) return { ok: false, error: 'Update nahi hua.' };
+  if (error) return { ok: false, error: 'Could not save the update.' };
   revalidatePath('/admin/coupons');
   return { ok: true };
 }
@@ -384,7 +384,7 @@ export async function deleteCoupon(code: string): Promise<Result> {
   // Orders keep the code as plain text, so deleting one never disturbs a
   // past order's record of what was applied.
   const { error } = await sb.from('coupons').delete().eq('code', code);
-  if (error) return { ok: false, error: 'Delete nahi hua.' };
+  if (error) return { ok: false, error: 'Could not delete.' };
   revalidatePath('/admin/coupons');
   return { ok: true };
 }
@@ -403,7 +403,7 @@ export async function dispatchViaShiprocket(orderId: string): Promise<Result> {
   const sb = await asAdmin();
   if (!sb) return DENIED;
   if (!shiprocketReady()) {
-    return { ok: false, error: 'Shiprocket credentials nahi hain. AWB haath se daal dein.' };
+    return { ok: false, error: 'No Shiprocket credentials saved. Enter the AWB manually.' };
   }
 
   const { data: order } = await sb
@@ -412,10 +412,10 @@ export async function dispatchViaShiprocket(orderId: string): Promise<Result> {
     .eq('id', orderId)
     .single();
 
-  if (!order) return { ok: false, error: 'Order nahi mila.' };
-  if (order.awb) return { ok: false, error: `Is order par pehle se AWB hai (${order.awb}).` };
+  if (!order) return { ok: false, error: 'Order not found.' };
+  if (order.awb) return { ok: false, error: `This order already has an AWB (${order.awb}).` };
   if (order.payment_status !== 'paid' && order.payment_method !== 'cod') {
-    return { ok: false, error: 'Payment abhi tak nahi aayi — pehle wo confirm karein.' };
+    return { ok: false, error: 'Payment has not arrived yet — confirm that first.' };
   }
 
   let shipped;
@@ -443,7 +443,7 @@ export async function dispatchViaShiprocket(orderId: string): Promise<Result> {
     // swallow it — otherwise it is only findable in the Shiprocket panel.
     return {
       ok: false,
-      error: `Shipment ban gaya (AWB ${shipped.awb}, ${shipped.courier}) par save nahi hua. Haath se daal dein.`,
+      error: `Shipment created (AWB ${shipped.awb}, ${shipped.courier}) but it could not be saved. Enter it manually.`,
     };
   }
 
@@ -473,7 +473,7 @@ export async function dispatchViaShiprocket(orderId: string): Promise<Result> {
   return {
     ok: true,
     message: shipped.pickupScheduled
-      ? `${shipped.courier} — AWB ${shipped.awb}. Pickup book ho gaya.`
-      : `${shipped.courier} — AWB ${shipped.awb}. Pickup panel se book karna hoga.`,
+      ? `${shipped.courier} — AWB ${shipped.awb}. Pickup is booked.`
+      : `${shipped.courier} — AWB ${shipped.awb}. Book the pickup from the Shiprocket panel.`,
   };
 }

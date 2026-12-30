@@ -28,7 +28,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const r = await saveCoupon(form);
-    setMsg(r.ok ? 'Code save ho gaya.' : r.error ?? 'Save nahi hua.');
+    setMsg(r.ok ? 'Code saved.' : r.error ?? 'Could not save.');
     if (r.ok) {
       e.currentTarget.reset();
       setKind('percent');
@@ -40,8 +40,8 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
     <section className="shell py-10">
       <h1 className="text-[28px]">Discount codes</h1>
       <p className="mt-2 text-[16px] text-ink-soft">
-        Checkout par customer code daalta hai. Discount hamesha server par calculate hota hai —
-        browser se bheji gayi koi value kabhi nahi maani jati.
+        Customers enter the code at checkout. The discount is always worked out on the server —
+        a value sent from the browser is never trusted.
       </p>
 
       <form onSubmit={submit} className="mt-8 border border-night bg-white p-7 max-[620px]:p-5">
@@ -77,7 +77,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
           {kind === 'percent' && (
             <label>
               <span className="label">
-                Maximum discount (₹) <span className="text-ink-soft/70">(khali = koi cap nahi)</span>
+                Maximum discount (₹) <span className="text-ink-soft/70">(leave empty for no cap)</span>
               </span>
               <input name="max_discount" type="number" min={1} className="field" />
             </label>
@@ -103,7 +103,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
 
         <label className="mt-5 flex items-center gap-2.5 text-[16px]">
           <input type="checkbox" name="active" defaultChecked className="accent-[#5E0A26]" />
-          Abhi chalu rakhein
+          Active straight away
         </label>
 
         <button type="submit" className="btn btn-fill mt-6">Save code</button>
@@ -121,7 +121,7 @@ export default function CouponsAdmin({ coupons }: { coupons: Coupon[] }) {
           </thead>
           <tbody>
             {coupons.length === 0 && (
-              <tr><td colSpan={7} className="py-8 text-ink-soft">Abhi koi code nahi hai.</td></tr>
+              <tr><td colSpan={7} className="py-8 text-ink-soft">No codes yet.</td></tr>
             )}
             {coupons.map((c) => {
               const spent = c.usage_limit !== null && c.used_count >= c.usage_limit;

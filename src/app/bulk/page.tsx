@@ -26,7 +26,7 @@ const TIERS = [
 const FAQ = [
   ['Can you match a specific colour?', 'Usually yes. Send a photo or a shade reference and we will string a sample. Samples take about three to five days.'],
   ['Do you add our logo or card?', 'We can include a printed card or a branded pouch with the order. Tell us at the enquiry stage so it is costed in.'],
-  ['What about GST and invoicing?', 'Every bulk order goes out with a proper tax invoice.'],
+  ['Do I get an invoice?', 'Yes — every bulk order goes out with an itemised invoice.'],
   ['How is bulk shipped?', 'By surface courier for large orders, air for urgent ones. Freight is quoted separately so you can see what it costs.'],
 ];
 

@@ -104,7 +104,6 @@ export default async function ProductPage({ params }: Params) {
 
             <div>
               <h1 className="font-serif text-[clamp(28px,3.4vw,40px)] leading-tight">{product.name_en}</h1>
-              <p className="mt-2 font-deva text-[19px] text-mor">{product.name_hi}</p>
               {product.metal && (
                 <p className="mt-3 inline-block border border-ink/20 px-3 py-1.5 text-[14px] tracking-[0.04em] text-ink-soft">
                   {product.metal}

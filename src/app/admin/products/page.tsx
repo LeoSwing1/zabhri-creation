@@ -9,8 +9,8 @@ export default async function AdminProductsPage() {
   if (!dbConfigured()) {
     return (
       <section className="shell max-w-[620px] py-24">
-        <h1 className="text-[28px]">Database connect nahi hai</h1>
-        <p className="mt-4 text-ink-soft">Supabase set karne ke baad products yahan se manage honge.</p>
+        <h1 className="text-[28px]">Database not connected</h1>
+        <p className="mt-4 text-ink-soft">Once Supabase is set up, products are managed from here.</p>
       </section>
     );
   }

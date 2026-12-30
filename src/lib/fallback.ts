@@ -26,14 +26,14 @@ export const FALLBACK_SETTINGS: StoreSettings = {
 };
 
 export const FALLBACK_CATEGORIES: Category[] = [
-  { id: 'c-black-gold', slug: 'black-gold', name_en: 'Black & Gold',      name_hi: 'ब्लैक व गोल्ड',   icon: 'i-bead-gold',  sort: 1 },
-  { id: 'c-classic',    slug: 'classic',    name_en: 'Classic Evil Eye',  name_hi: 'नज़र रक्षा',       icon: 'i-bead-eye',   sort: 2 },
-  { id: 'c-colour',     slug: 'colour',     name_en: 'Colour & Wood',     name_hi: 'रंगीन',            icon: 'i-bead-wood',  sort: 3 },
-  { id: 'c-mala',       slug: 'mala',       name_en: 'Mala & Pendants',   name_hi: 'माला व पेंडेंट',   icon: 'i-mala-skull', sort: 4 },
-  { id: 'c-sets',       slug: 'sets',       name_en: 'Couple Sets',       name_hi: 'जोड़ी',            icon: 'i-bead-pair',  sort: 5 },
+  { id: 'c-black-gold', slug: 'black-gold', name_en: 'Black & Gold',      name_hi: '',   icon: 'i-bead-gold',  sort: 1 },
+  { id: 'c-classic',    slug: 'classic',    name_en: 'Classic Evil Eye',  name_hi: '',       icon: 'i-bead-eye',   sort: 2 },
+  { id: 'c-colour',     slug: 'colour',     name_en: 'Colour & Wood',     name_hi: '',            icon: 'i-bead-wood',  sort: 3 },
+  { id: 'c-mala',       slug: 'mala',       name_en: 'Mala & Pendants',   name_hi: '',   icon: 'i-mala-skull', sort: 4 },
+  { id: 'c-sets',       slug: 'sets',       name_en: 'Couple Sets',       name_hi: '',            icon: 'i-bead-pair',  sort: 5 },
   // The second line out of the same workshop. Empty until the photos land —
   // the shop hides a category with nothing in it, so this is safe to ship.
-  { id: 'c-decor',      slug: 'decor',      name_en: 'Devotional Décor',  name_hi: 'पूजा व सजावट',     icon: 'i-bead-wood',  sort: 6 },
+  { id: 'c-decor',      slug: 'decor',      name_en: 'Devotional Décor',  name_hi: '',     icon: 'i-bead-wood',  sort: 6 },
 ];
 
 type Seed = {
@@ -64,63 +64,63 @@ const DEMO_PRICE: Record<string, [number, number]> = {
 
 const SEED: Seed[] = [
   {
-    slug: 'black-gold-evil-eye', en: 'Black & Gold Evil Eye Bracelet', hi: 'ब्लैक गोल्ड नज़र ब्रेसलेट',
+    slug: 'black-gold-evil-eye', en: 'Black & Gold Evil Eye Bracelet', hi: '',
     blurb: 'The one you reach for every day — black beads, gold spacers, a single blue eye.',
     desc: 'Our most-ordered bracelet. Polished black beads strung with gold-finish spacer rings and one blue evil eye at the centre, hand-strung on a strong elastic cord so it slips on without a clasp. Light enough to wear all day, and it sits well next to a watch. Comes in a gift pouch.',
     cat: 'black-gold', tag: 'BESTSELLER', icon: 'i-bead-gold', material: 'Glass beads, gold-finish spacers', featured: true,
     images: ['/products/black-gold-evil-eye-1.jpg','/products/black-gold-evil-eye-2.jpg','/products/black-gold-evil-eye-3.jpg','/products/black-gold-evil-eye-4.jpg','/products/black-gold-evil-eye-5.jpg','/products/black-gold-evil-eye-6.jpg'],
   },
   {
-    slug: 'gold-accent-evil-eye', en: 'Gold Accent Evil Eye Bracelet', hi: 'गोल्ड नज़र ब्रेसलेट',
+    slug: 'gold-accent-evil-eye', en: 'Gold Accent Evil Eye Bracelet', hi: '',
     blurb: 'Several eyes, gold rondelles between — a little more dressed up.',
     desc: 'Blue evil eye beads alternating with black glass and gold-finish rondelles all the way round. Brighter than the single-eye design and it photographs beautifully, so it is the one people pick for gifting at weddings and festivals.',
     cat: 'black-gold', tag: 'PREMIUM', icon: 'i-bead-gold', material: 'Glass beads, gold-finish rondelles', featured: true,
     images: ['/products/gold-accent-evil-eye-1.jpg','/products/gold-accent-evil-eye-2.jpg','/products/gold-accent-evil-eye-3.jpg','/products/gold-accent-evil-eye-4.jpg'],
   },
   {
-    slug: 'royal-blue-evil-eye', en: 'Royal Blue Evil Eye Bracelet', hi: 'रॉयल ब्लू नज़र ब्रेसलेट',
+    slug: 'royal-blue-evil-eye', en: 'Royal Blue Evil Eye Bracelet', hi: '',
     blurb: 'Blue eyes all the way round, nothing else. The classic.',
     desc: 'The original nazar bracelet — deep blue evil eye beads set against glossy black, with no metal at all. Unisex, and the one most people mean when they ask for an evil eye bracelet.',
     cat: 'classic', tag: 'CLASSIC', icon: 'i-bead-eye', material: 'Glass evil eye beads', featured: true,
     images: ['/products/royal-blue-evil-eye-1.jpg'],
   },
   {
-    slug: 'pearl-black-evil-eye', en: 'Pearl & Black Evil Eye Bracelet', hi: 'पर्ल ब्लैक नज़र ब्रेसलेट',
+    slug: 'pearl-black-evil-eye', en: 'Pearl & Black Evil Eye Bracelet', hi: '',
     blurb: 'Pearl white against black, one eye at the centre.',
     desc: 'Pearl-finish beads alternating with black, and a single large evil eye at the centre. Softer than the all-black designs — it suits lighter outfits and reads more formal.',
     cat: 'classic', tag: null, icon: 'i-bead-eye', material: 'Pearl-finish and glass beads',
     images: ['/products/pearl-black-evil-eye-1.jpg'],
   },
   {
-    slug: 'silver-steel-evil-eye', en: 'Silver Steel Evil Eye Bracelet', hi: 'सिल्वर नज़र ब्रेसलेट',
+    slug: 'silver-steel-evil-eye', en: 'Silver Steel Evil Eye Bracelet', hi: '',
     blurb: 'Mirror-finish steel beads with three blue eyes.',
     desc: 'Smooth silver-tone beads with three evil eyes across the front. The heaviest of our bracelets and the most unisex — this is the one men pick most often.',
     cat: 'classic', tag: 'UNISEX', icon: 'i-bead-eye', material: 'Steel-finish beads, glass eyes',
     images: ['/products/silver-steel-evil-eye-1.jpg'],
   },
   {
-    slug: 'rainbow-wood-evil-eye', en: 'Rainbow Wood Evil Eye Bracelet', hi: 'रंगीन लकड़ी नज़र ब्रेसलेट',
+    slug: 'rainbow-wood-evil-eye', en: 'Rainbow Wood Evil Eye Bracelet', hi: '',
     blurb: 'Painted wooden beads in seven colours with a single eye.',
     desc: 'Light wooden beads painted in bright colours, finished with black glass and one blue evil eye. The lightest bracelet we make — children and teenagers wear it most, and it is the easiest one to stack with others.',
     cat: 'colour', tag: 'LIGHTWEIGHT', icon: 'i-bead-wood', material: 'Painted wood, glass eye',
     images: ['/products/rainbow-wood-evil-eye-1.jpg','/products/rainbow-wood-evil-eye-2.jpg'],
   },
   {
-    slug: 'sunset-orange-evil-eye', en: 'Sunset Orange Evil Eye Bracelet', hi: 'ऑरेंज नज़र ब्रेसलेट',
+    slug: 'sunset-orange-evil-eye', en: 'Sunset Orange Evil Eye Bracelet', hi: '',
     blurb: 'Warm orange and black, with one eye.',
     desc: 'Matte orange beads against black glass with a single evil eye. A warmer, more casual look than the blue designs — it goes with festival and everyday wear alike.',
     cat: 'colour', tag: null, icon: 'i-bead-wood', material: 'Glass beads',
     images: ['/products/sunset-orange-evil-eye-1.jpg'],
   },
   {
-    slug: 'skull-mala-tassel', en: 'Skull Mala with Tassel', hi: 'स्कल माला',
+    slug: 'skull-mala-tassel', en: 'Skull Mala with Tassel', hi: '',
     blurb: 'Double-strand black mala, antique gold skull, red tassel.',
     desc: 'A long double-strand mala of black beads with an antique gold-finish skull pendant and a red silk tassel. Worn long or doubled at the neck. Our boldest piece, and the one that gets picked for photoshoots.',
     cat: 'mala', tag: 'STATEMENT', icon: 'i-mala-skull', material: 'Glass beads, alloy pendant, silk tassel', featured: true,
     images: ['/products/skull-mala-tassel-1.jpg','/products/skull-mala-tassel-2.jpg'],
   },
   {
-    slug: 'couple-evil-eye-set', en: 'Couple Evil Eye Set', hi: 'कपल नज़र सेट',
+    slug: 'couple-evil-eye-set', en: 'Couple Evil Eye Set', hi: '',
     blurb: 'Two matching bracelets — one each.',
     desc: 'Two evil eye bracelets made as a pair, one slightly smaller than the other. Sold as a set in a single gift box, so it needs no extra wrapping.',
     cat: 'sets', tag: 'GIFT SET', icon: 'i-bead-pair', material: 'Glass evil eye beads',

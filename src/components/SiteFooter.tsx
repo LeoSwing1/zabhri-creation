@@ -85,7 +85,7 @@ export default function SiteFooter({ settings }: { settings: StoreSettings }) {
       </div>
 
       <div className="shell mt-11 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-5 text-[14.5px]">
-        <span>© {new Date().getFullYear()} Zabhri Creations · GSTIN pending</span>
+        <span>© {new Date().getFullYear()} Zabhri Creations</span>
         <span className="text-gold">Crafting beauty, spreading devotion</span>
       </div>
     </footer>

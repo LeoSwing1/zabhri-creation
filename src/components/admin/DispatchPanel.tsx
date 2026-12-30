@@ -133,8 +133,8 @@ export default function DispatchPanel({
         {shiprocket && !awb && (
           <div className="mb-5 border border-mor/40 bg-mor/5 p-5">
             <p className="text-[16px] leading-relaxed">
-              Shiprocket se seedha book kar dein — order banega, courier assign hoga, AWB aayega
-              aur pickup lag jayega.
+              Book straight through Shiprocket — it creates the order, assigns a courier,
+              returns an AWB and schedules the pickup.
             </p>
             <button
               type="button"
@@ -146,7 +146,7 @@ export default function DispatchPanel({
             </button>
             {note && <p className="mt-3 text-[15px] text-mor">{note}</p>}
             <p className="mt-3 text-[14px] text-ink-soft">
-              Ya neeche AWB haath se daal dein.
+              Or enter the AWB manually below.
             </p>
           </div>
         )}
